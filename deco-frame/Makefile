@@ -6,9 +6,9 @@ MPOST   ?= mpost
 
 doc: frame.pdf
 
-# frame.w에서 Go 소스를 뽑는다.
-frame.go: frame.w
-	$(GTANGLE) frame.w
+# frame.gw에서 Go 소스를 뽑는다.
+frame.go: frame.gw
+	$(GTANGLE) frame.gw
 
 # 프로그램이 액자 매크로를 지어 쓴다.
 framedef.mp: frame.go
@@ -26,9 +26,9 @@ frame-1.pdf: frame.mp framedef.mp
 	rm -f frame.[0-9]*
 	$(MPOST) --tex=etex frame.mp && mptopdf frame.[0-9]*
 
-# frame.w에서 문서를 뽑는다.
-frame.tex: frame.w
-	$(GWEAVE) frame.w
+# frame.gw에서 문서를 뽑는다.
+frame.tex: frame.gw
+	$(GWEAVE) frame.gw
 
 # 문서는 모든 페이지에 frame-1.pdf를, 본문에 frame-2..7.pdf를 쓴다.
 frame.pdf: frame.tex frame-1.pdf

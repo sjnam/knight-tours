@@ -29,7 +29,7 @@
 | 도구 | 용도 |
 | --- | --- |
 | Go 1.26 이상 | `frames.go` 실행 |
-| GWEB (`gtangle`, `gweave`) | `.w`에서 Go 소스와 TeX 문서를 뽑아냄 |
+| GWEB (`gtangle`, `gweave`) | `.gw`에서 Go 소스와 TeX 문서를 뽑아냄 |
 | TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost 그림과 문서 조판 |
 | `kotexgweb`, `pic.tex` | 한글 GWEB 매크로와 그림 삽입 매크로 |
 | Noto CJK 폰트 | 한글 조판 |
@@ -178,7 +178,7 @@ frame은 여전히 "하나의 닫힌 투어 ✓"를 통과하기 때문입니다
 
 | 파일 | 설명 |
 | --- | --- |
-| [frames.w](frames.w) | GWEB 원본. Go 소스와 해설 문서를 겸함 |
+| [frames.gw](frames.gw) | GWEB 원본. Go 소스와 해설 문서를 겸함 |
 | [Makefile](Makefile) | 빌드 |
 | [frames.png](frames.png) | 맨 위의 대표 그림. `make png`가 `frames-2.pdf`에서 굽는다 |
 | `decoframe.pdf` | 문서의 페이지 배경으로 쓰는 세로 액자. `frame` 프로젝트가 지은 것 |
