@@ -1,4 +1,4 @@
-<h1 align="center">Knight's Tours Drawn in MetaPost</h1>
+<h1 align="center">Knight's Tours drawn in metapost</h1>
 
 <p align="center">
   <img src="celtic/celtic.png" height="450" alt="Celtic knight's tours">
