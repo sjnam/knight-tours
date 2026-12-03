@@ -1,210 +1,219 @@
-# 장식용 기사 행마 액자
+# Decorative Knight's Tour Frames
 
 <p align="center">
-  <img src="deco-frame.png" width="600" alt="장식용 기사 행마 액자">
+  <img src="deco-frame.png" width="600" alt="A decorative knight's tour frame">
 </p>
 
-커누스(Donald E. Knuth)의 [나이트 투어 전시장](https://cs.stanford.edu/~knuth/knights.html)
-맨 마지막 그림([KTf](https://cs.stanford.edu/~knuth/KTf.jpg))에 나오는 액자 무늬를
-**임의 크기의 직사각형으로 다시 지어 주는** 프로그램입니다.
+This program takes the frame pattern in the very last picture
+([KTf](https://cs.stanford.edu/~knuth/KTf.jpg)) of Donald E. Knuth's
+[knight's tour gallery](https://cs.stanford.edu/~knuth/knights.html) and **rebuilds it as a
+rectangle of any size**.
 
-원래 그림은 정사각 테두리였지만, 여기서는 여섯 꼭짓점 별이 촘촘히 맞물린 그 별무늬를
-그대로 쓰면서 세로가 긴 A4 비율 등 원하는 크기로 구부립니다. 그리고 결과는 단순한
-장식 무늬가 아니라 **폭 3칸 테두리를 한 붓에 도는 진짜 하나의 닫힌 나이트 투어**입니다.
+The original frames are square. Here the same pattern of tightly interlocked six-pointed stars is
+bent to whatever size you like, such as the tall proportions of A4 paper. And the result is not
+just an ornament: it is **a genuine, single closed knight's tour that runs all the way around a
+border three cells wide**.
 
-프로그램은 [GWEB](https://github.com/sjnam/gweb) 문학적 프로그래밍으로 작성되어 있어,
-[frame.gw](frame.gw) 한 파일이 Go 소스와 해설 문서를 겸합니다. 문서의 **모든 페이지**가
-이 프로그램이 지은 액자로 둘려 있습니다.
+The program is a literate program written in [GWEB](https://github.com/sjnam/gweb), so the single
+file [frame.gw](frame.gw) serves as both the Go source and its documentation. **Every page** of
+that document is surrounded by a frame the program built.
 
-## 필요한 것
+## Requirements
 
-| 도구 | 용도 |
+| Tool | Purpose |
 | --- | --- |
-| Go 1.26 이상 | `frame.go` 실행 |
-| GWEB (`gtangle`, `gweave`) | `.gw`에서 Go 소스와 TeX 문서를 뽑아냄 |
-| TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost 그림과 문서 조판 |
-| `kotexgweb`, `pic.tex` | 한글 GWEB 매크로와 그림 삽입 매크로 |
-| Noto CJK 폰트 | 한글 조판 |
+| Go 1.26 or later | Runs `frame.go` |
+| GWEB (`gtangle`, `gweave`) | Extracts the Go source and the TeX document from the `.gw` file |
+| TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost figures and typesetting |
+| `kotexgweb` | GWEB macros for Korean |
+| Noto CJK fonts | Korean typesetting |
 
-## 빌드
+## Building
 
 ```sh
 make doc     # gtangle → go run → mpost → mptopdf → gweave → luatex
-make png     # 가로 액자(73×103)를 따로 지어 대표 그림 deco-frame.png로 굽는다 (ImageMagick 필요)
-make clean   # 생성물 제거
+make png     # build a separate landscape frame (73×103) and render it as deco-frame.png (needs ImageMagick)
+make clean   # remove generated files
 ```
 
-문서 [frame.pdf](frame.pdf)(23쪽)와 그림 일곱(`frame-1.pdf` … `frame-7.pdf`)이 나옵니다.
-`frame-1.pdf`이 액자이고, 나머지는 본문에 싣는 설명 그림입니다.
+This produces the document `frame.pdf` (23 pages) and seven figures (`frame-1.pdf` …
+`frame-7.pdf`). `frame-1.pdf` is the frame, and the others are illustrations for the text.
 
-## 사용법
+## Usage
 
 ```sh
-go run frame.go            # 기본값 103×73 (A4 비율, 세로)
-go run frame.go 121 85     # 원하는 크기로
-go run frame.go 73 103     # 인자를 바꾸면 가로 액자
+go run frame.go            # default 103×73 (A4 proportions, portrait)
+go run frame.go 121 85     # any size you like
+go run frame.go 73 103     # swap the arguments for a landscape frame
 ```
 
-인자는 받은 순서대로 세로·가로입니다. 각 변이 아래 조건만 지키면 어떤 직사각형이든
-지으므로, 가로 액자는 두 수를 바꿔 주면 그만입니다. 프로그램이 두 벌을 함께 낼
-까닭이 없어 **액자를 하나만 짓습니다.**
+The arguments are the height and the width, in that order. Any rectangle works as long as each
+side meets the condition below, so a landscape frame is just a matter of swapping the two numbers.
+There is no need for the program to produce both, so it **builds only one frame**.
 
-**각 변은 13 이상이면서 6으로 나눈 나머지가 1이어야 합니다.** 별무늬의 주기가 여섯
-칸이고 네 모서리 매듭이 자리를 차지하기 때문에, 이 조건이 맞지 않으면 마디가 변에 딱
-떨어지지 않습니다. 조건에 어긋나면 프로그램이 그 자리에서 멈춥니다.
+**Each side must be at least 13 and leave a remainder of 1 when divided by 6.** The star pattern
+repeats every six cells, and the four corner knots take up room of their own, so otherwise the
+modules don't fit the side exactly. If the condition isn't met, the program stops right there.
 
-13이 하한인 까닭은 13×13이 **마디가 하나도 없이 매듭 넷만으로 이루어진** 액자이기
-때문입니다(4 × 30 = 120 = 6(13+13) − 36). 매듭 넷이 서로 밀치지 않고 겨우 들어맞는
-가장 작은 크기입니다.
+The lower limit is 13 because a 13×13 frame consists of **nothing but the four corner knots, with
+no modules at all** (4 × 30 = 120 = 6(13+13) − 36). It is the smallest size at which the four knots
+just fit without crowding each other.
 
-실행하면 `framedef.mp`가 만들어지고, 지은 액자가 정말 하나의 닫힌 투어인지 검증한 결과를
-알려줍니다. 프로그램이 내놓는 것은 이 파일 하나뿐입니다 — 크기에 따라 달라지는 것이
-액자밖에 없기 때문입니다.
+Running the program creates `framedef.mp` and reports whether the frame really is a single closed
+tour. That file is all it produces, because the frame is the only thing that depends on the size.
+
+The program prints its report in Korean. In English it reads:
 
 ```text
-액자: 103×73, 간선 1020개, 모서리 배치 0123(커누스의 것), 하나의 닫힌 나이트 투어 ✓
-재료 지문: 74dc9931 (frames가 찍는 것과 같아야 한다)
+Frame: 103×73, 1020 edges, corner arrangement 0123 (Knuth's), a single closed knight's tour ✓
+Material fingerprint: 74dc9931 (must equal the one frames prints)
 ```
 
-"모서리 배치"는 네 모서리에 어느 매듭을 놓았는지입니다. 기본값을 비롯한 많은 크기에서
-커누스가 쓴 배치 `0123`이 그대로 통하고, 통하지 않는 크기는 다른 배치가 골라집니다.
+The "corner arrangement" says which knot went in each of the four corners. Knuth's own arrangement
+`0123` works as is for many sizes, including the default. For the others, the program picks a
+different one.
 
-## 다른 문서에서 액자 쓰기
+## Using the frame in other documents
 
-`frame.go`가 내놓는 것은 **`framedef.mp`** 하나이고, 여기에는 매크로 정의만 들어 있습니다.
-그것을 들여와 기본 흑백으로 그리는 드라이버 `frame.mp`은 생성물이 아니라
-저장소에 함께 있는 소스 파일입니다.
+What `frame.go` produces is **`framedef.mp`**, which contains only a macro definition. The driver
+`frame.mp`, which reads it and draws the frame in plain black and white, is not generated; it is a
+source file in this repository.
 
 ```metapost
 def frame(expr line, bg, pw)
 ```
 
-선 색(`line`)·배경색(`bg`)·선 굵기(`pw`)를 입력으로 받으므로, `framedef.mp`를 들여오면
-액자를 원하는 모양으로 다시 쓸 수 있습니다. 크기는 매크로의 입력이 아니라 `frame.go`를
-돌릴 때 정해집니다. 가로짜리가 필요하면 인자를 바꿔 다시 돌려 `framedef.mp`를 새로
-만드십시오.
+The macro takes the line color (`line`), the background color (`bg`), and the line width (`pw`), so
+you can read `framedef.mp` and restyle the frame as you wish. The size is not an input to the
+macro; it is fixed when you run `frame.go`. If you need a landscape frame, swap the arguments and
+run the program again to make a new `framedef.mp`.
 
-들여올 대상은 `frame.mp`이 아니라 **`framedef.mp`**입니다. `frame.mp`은 맨 끝이 `end.`인데
-이는 MetaPost의 실행을 그 자리에서 끝내므로, 그것을 `input`하면 기본 흑백 그림이 나온 뒤
-호출자의 `beginfig`가 돌지 못합니다. `framedef.mp`에는 `end.`가 없어 그럴 일이 없습니다.
+The file to read is **`framedef.mp`**, not `frame.mp`. `frame.mp` finishes with `end.`, which stops
+MetaPost on the spot. If you `input` it, you get the default black-and-white figures and your own
+`beginfig` never runs. `framedef.mp` has no `end.`, so this can't happen.
 
-### 색 지정
+### Colors
 
-MetaPost 이름 색, RGB 3원소, CMYK 4원소를 모두 그대로 넘길 수 있습니다. `expr`
-매개변수라 색 타입을 가리지 않습니다.
+You can pass MetaPost color names, RGB triples, and CMYK quadruples as they are. The parameters are
+`expr` parameters, so any color type will do.
 
 ```metapost
 input framedef;
 
-% 이름 색
+% named colors
 beginfig(1); frame(0.6red, 0.95white, 0.3pt); endfig;
 
-% RGB — 원소가 셋이면 rgbcolor
+% RGB: three components make an rgbcolor
 beginfig(2); frame((0.2,0.35,0.75), (0.97,0.97,1.0), 0.4pt); endfig;
 
-% CMYK — 원소가 넷이면 cmykcolor
+% CMYK: four components make a cmykcolor
 beginfig(3); frame((0,0.85,0.85,0.10), (0,0,0.05,0), 0.4pt); endfig;
 
 end.
 ```
 
-`mptopdf`를 거치면 RGB는 PDF의 `rg`, CMYK는 `k` 연산자로 그대로 나갑니다. 인쇄용 CMYK
-원고에 섞어도 색이 RGB로 바뀌지 않습니다.
+Through `mptopdf`, RGB comes out as the PDF operator `rg` and CMYK as `k`, unchanged. Placed in a
+CMYK document for printing, the colors are not converted to RGB.
 
-### 페이지 배경으로 깔기
+### As a page background
 
-문서의 모든 페이지에 깔려면 `frame.gw`의 limbo가 하는 것처럼 `\plainoutput`을 다시
-정의해 배경 그림을 얹습니다. 색인은 2단 조판이라 `\plainoutput`을 타지 않으므로,
-gwebmac의 `\coloutput`도 함께 손봐야 색인 페이지까지 둘립니다.
+To put the frame on every page of a document, redefine `\plainoutput` to add the background
+picture, as the limbo part of `frame.gw` does. The index is set in two columns and doesn't go
+through `\plainoutput`, so gwebmac's `\coloutput` has to be adjusted too if the index pages are to
+be framed.
 
-### Go 없이 MetaPost만으로 — `knight-frame.mp`
+### MetaPost only, without Go: `knight-frame.mp`
 
-`framedef.mp`는 크기 한 벌을 좌표로 펼쳐 담은 생성물이라, 크기를 바꾸려면 Go를 다시
-돌려야 합니다. 저장소에 함께 있는 [knight-frame.mp](knight-frame.mp)는 같은 액자를
-**MetaPost만으로** 짓는 자립 매크로입니다. 크기가 매크로의 입력이므로 Go가 필요 없고,
-한 문서 안에서 여러 크기를 함께 그릴 수도 있습니다.
+`framedef.mp` is a generated file that holds the coordinates for one size, so changing the size
+means running Go again. [knight-frame.mp](knight-frame.mp), also in this repository, is a
+self-contained macro that builds the same frame **in MetaPost alone**. The size is an input to the
+macro, so you don't need Go, and you can draw several sizes in one document.
 
 ```metapost
 def frame(expr h, w, line, bg, pw)
 ```
 
-앞의 두 입력이 세로·가로이고, 나머지 셋은 `framedef.mp`의 것과 같습니다. 파일 끝에
-`end.`가 없으므로 그대로 `input`하면 됩니다.
+The first two inputs are the height and the width, and the other three are the same as in
+`framedef.mp`. The file has no `end.`, so you can `input` it directly.
 
 ```metapost
 input knight-frame;
 
-beginfig(1); frame(103, 73, black, white, 0.3pt); endfig;           % 세로 A4
-beginfig(2); frame(73, 103, (0.2,0.35,0.75), white, 0.3pt); endfig; % 가로, RGB
-beginfig(3); frame(7, 7, black, white, 0.3pt); endfig;              % 바탕꼴
+beginfig(1); frame(103, 73, black, white, 0.3pt); endfig;           % A4 portrait
+beginfig(2); frame(73, 103, (0.2,0.35,0.75), white, 0.3pt); endfig; % landscape, RGB
+beginfig(3); frame(7, 7, black, white, 0.3pt); endfig;              % the base case
 
 end.
 ```
 
-크기 조건은 `frame.go`와 같되(각 변이 13 이상이면서 6으로 나눈 나머지가 1), **7×7**을
-하나 더 받습니다. 7×7은 매듭 하나가 모서리에서 여덟 줄을 차지해 넷이 들어설 자리가 없는,
-구성법 밖의 바탕꼴입니다. 그래서 이것만은 커누스가 적어 둔 48걸음 발자국을 그대로 따라
-그립니다.
+The size condition is the same as for `frame.go` (each side at least 13, with remainder 1 when
+divided by 6), except that **7×7** is also accepted. A corner knot takes up eight rows, so four of
+them don't fit on a 7×7 board; it is a base case outside the construction. For this size only, the
+macro follows the 48 steps of Knuth's own tour.
 
-`frame.go`가 거르기와 탐색으로 알아내는 모서리 배치를 이 파일은 표에서 꺼내 씁니다.
-통하는 배치의 집합이 `Nh = 6p+1`, `Nw = 6q+1`의 (p mod 4, q mod 4)에만 달려 있으므로
-나머지류 열여섯 가지의 답을 적어 두면 충분합니다. 그 결과 거르기도 중복 제거도 탐색도
-없는 곧은 그리기가 되었고, 크기 169개(p, q = 2…14)에서 `framedef.mp`와 선분 집합을
-맞대어 불일치가 없었습니다. 근거 넷은 파일 머리 주석에 적어 두었습니다.
+`frame.go` finds the corner arrangement by filtering and searching, but this file looks it up in a
+table. With `Nh = 6p+1` and `Nw = 6q+1`, the set of arrangements that work depends only on
+(p mod 4, q mod 4), so it is enough to record the answers for sixteen residue classes. That leaves
+straight-line drawing code with no filtering, no removal of duplicates, and no search. I compared
+its set of line segments with that of `framedef.mp` for 169 sizes (p, q = 2…14) and found no
+differences. The four facts it relies on are explained in the comments at the top of the file.
 
-대신 가벼운 만큼 잃는 것이 둘 있습니다.
+Being lighter, it gives up two things.
 
-- `frame.go`가 하는 검산(고리가 하나뿐인지, 재료 지문)이 없습니다. 원리와 검산은
-  `frame.gw`에 있고, 이 파일은 거기서 나온 결과를 쓰는 판입니다.
-- MetaPost의 수 한계가 4096이라 한 변이 1365칸쯤을 넘으면 좌표가 넘칩니다.
-  `frame.go`에는 이런 한계가 없습니다.
+- It doesn't do the checks that `frame.go` does (whether there is only one cycle, and the material
+  fingerprint). The principles and the checks are in `frame.gw`; this file uses the results.
+- MetaPost's numbers are limited to 4096, so the coordinates overflow when a side exceeds about
+  1365 cells. `frame.go` has no such limit.
 
-두 파일 모두 `frame`이라는 이름의 매크로를 정의하므로 한 문서에서 함께 들여오지 않습니다.
+Both files define a macro named `frame`, so don't read both into one document.
 
-## 짓는 원리
+## How it works
 
-1. 커누스의 그림에서 이음(간선)을 읽어 냈습니다. 곧은 변의 주기 6 마디는 열여덟 개의
-   이음(`knuthMod`), 모서리를 도는 매듭은 서른 개의 이음입니다. 이 둘이 재료입니다.
-   두 수는 서로 다른 이유로 정해집니다. **18은 기하가 정합니다** — 차수가 모두 2이면
-   이음 수와 칸 수가 같고, 한 주기는 6×3 = 18칸이니까요. **30은 산술이 강제합니다** —
-   `Nh = 6p+1`, `Nw = 6q+1`로 두면 마디는 `2(p+q)-8`개이므로
-   `18[2(p+q)-8] + 4C = 6(Nh+Nw)-36`에서 `C = 30`이 나옵니다. `p`와 `q`가 지워지는 것,
-   즉 30이 크기와 무관한 상수라는 것이 매듭 표 하나로 모든 크기를 짓는 근거입니다.
-   유도는 `frame.gw`의 "왜 하필 열여덟인가", "그럼 매듭은 왜 서른인가" 절에 있습니다.
-2. 모서리 매듭은 **넷**(`knuthCorners`)입니다. 커누스의 55×55 투어에서 마디를 걷어 낸
-   나머지를 네 모서리별로 갈라 얻은 것으로, 31×31에서 얻은 것과 완전히 같습니다.
-   넷이 서로 같지 않다는 것이 핵심입니다 — 0번이 기본꼴, 1·2번은 이음 다섯이, 3번은
-   이음 둘이 다른 **세 종류**입니다.
-3. 네 변에 마디를 여섯 칸씩 이어 깔고 네 모서리에 매듭을 얹습니다. 매듭끼리의 이 어긋남이
-   곧 고리를 잇는 **건너뜀**이라, 제자리에 놓기만 하면 네 고리가 저절로 하나로 꿰입니다.
-   2-opt 같은 뒷손질이 필요 없습니다 — 그리고 없어야만 합니다. 매듭 하나만 네 모서리에
-   돌려 놓으면 1020칸이 모두 degree 2인데도 고리가 넷(106·404·404·106)으로 갈리는데,
-   그것을 2-opt로 잇는 방법은 103×73에서 열두 가지뿐이고 그 전부가 모서리에서 여섯 칸
-   안쪽입니다. 즉 2-opt를 쓰는 한 모서리는 반드시 커누스의 것과 어긋납니다. `frame.gw`의
-   "여기서 degree 2와 고리 수 사이를 짚어 두자" 이하 세 절에 그림과 함께 적었습니다.
-4. 어느 매듭을 어느 모서리에 놓을지는 커누스의 배치 `0123`부터 차례로 깔아 보아 하나의
-   닫힌 투어가 되는 첫 배치를 씁니다. 배치는 4⁴=256가지이고, 시험해 본 모든 크기에서
-   그 안에 반드시 통하는 것이 있었습니다.
-5. 다 짓고 나서 고리를 따라 걸으며(`loopID`) 고리가 하나뿐인지, 이음 수가
-   `6(Nh+Nw)-36`인지 확인합니다. 모든 칸이 degree 2이므로 이 값은 테두리의 칸 수와
-   같습니다.
+1. The edges were read off Knuth's picture. The module of period 6 along the straight sides has
+   eighteen edges (`knuthMod`), and the knot that turns a corner has thirty. These are the
+   materials. The two numbers have different causes. **Geometry determines the 18**: if every
+   degree is 2, there are as many edges as cells, and one period has 6×3 = 18 cells. **Arithmetic
+   forces the 30**: with `Nh = 6p+1` and `Nw = 6q+1` there are `2(p+q)-8` modules, so
+   `18[2(p+q)-8] + 4C = 6(Nh+Nw)-36` gives `C = 30`. The variables `p` and `q` cancel, which means
+   that 30 is a constant independent of the size, and that is why a single table of knots can
+   build every size. The derivations are in §5 and §11 of `frame.gw`.
+2. There are **four** corner knots (`knuthCorners`). They are what remains of Knuth's 55×55 tour
+   after the modules are removed, divided among the four corners, and they are identical to the
+   ones obtained from 31×31. The crucial point is that the four are not all the same. There are
+   **three kinds**: knot 0 is the basic form, knots 1 and 2 differ from it in five edges, and
+   knot 3 differs in two.
+3. Modules are laid along the four sides, one every six cells, and the knots are placed in the four
+   corners. The differences between the knots are exactly the **jumps** that connect the cycles, so
+   putting each knot in its place is enough to thread four cycles into one. No repair such as 2-opt
+   is needed, and none can be allowed. If one knot is rotated into all four corners, all 1020 cells
+   still have degree 2, but the edges split into four cycles (106, 404, 404, 106). At 103×73 there
+   are only twelve 2-opt moves that join different cycles, and all of them lie within six cells of
+   a corner. So any use of 2-opt necessarily makes the corners differ from Knuth's. This is
+   explained, with a figure, in §28 of `frame.gw`.
+4. To decide which knot goes in which corner, the program tries arrangements, starting with Knuth's
+   `0123`, and uses the first that gives a single closed tour. There are 4⁴ = 256 arrangements, and
+   for every size tested at least one of them worked.
+5. When the frame is finished, the program walks along it (`loopID`) to check that there is only
+   one cycle and that the number of edges is `6(Nh+Nw)-36`. Since every cell has degree 2, this is
+   also the number of cells in the border.
 
-같은 크기로 지으면 **커누스의 액자가 그대로 재현됩니다.** 55×55로 지은 것은 그가 그린
-55×55 투어와 간선 하나까지 일치합니다.
+At the same size, **Knuth's own frame is reproduced exactly.** The 55×55 frame agrees with his
+55×55 tour, edge for edge.
 
-이 재료가 정말 그의 그림 그대로인지는 이웃한 [frames](../frames/)가 지켜봅니다. 그쪽은 커누스의
-투어에서 마디를 걷어 내 모서리 매듭을 **스스로 뽑아내고** 같은 방식으로 지문을 찍으므로,
-두 수가 다르면 어느 한쪽이 틀어진 것입니다. `knuthCorners`를 잘못 건드려도 이 프로그램은
-여전히 "하나의 닫힌 투어 ✓"를 통과하니(커누스의 것이 아닐 뿐), 지문이 유일한 파수꾼입니다.
+The neighboring [frames](../frames/) keeps watch over whether these materials are really those of
+his picture. That program removes the modules from Knuth's tours to **extract the corner knots by
+itself**, then computes a fingerprint in the same way. If the two numbers differ, one of the
+programs has gone wrong. Even if `knuthCorners` is damaged, this program may still report "a single
+closed tour ✓" (just not Knuth's), so the fingerprint is the only guard.
 
-## 파일
+## Files
 
-| 파일 | 설명 |
+| File | Description |
 | --- | --- |
-| [frame.gw](frame.gw) | GWEB 원본. Go 소스와 해설 문서를 겸함 |
-| [Makefile](Makefile) | 빌드 |
-| [deco-frame.png](deco-frame.png) | 맨 위의 대표 그림. `make png`가 가로 액자(73×103)를 따로 지어 굽는다 |
-| [frame.mp](frame.mp) | 문서가 싣는 그림 일곱을 모두 그리는 MetaPost 소스. 손으로 쓴 것 |
-| [knight-frame.mp](knight-frame.mp) | 크기를 입력으로 받아 액자를 MetaPost만으로 짓는 자립 매크로. Go 없이 들여와 쓴다 |
-| `framedef.mp` | 생성물. 액자 매크로 정의. 다른 문서가 들여오는 파일 |
-| `frame.go`, `frame-[1-7].pdf`, `frame.tex`, `frame.pdf` | 생성물 (`make clean` 대상) |
+| [frame.gw](frame.gw) | The GWEB source: both the Go program and its documentation |
+| [Makefile](Makefile) | Build rules |
+| [deco-frame.png](deco-frame.png) | The picture at the top. `make png` builds a separate landscape frame (73×103) and renders it |
+| [frame.mp](frame.mp) | Handwritten MetaPost source that draws all seven figures used in the document |
+| [knight-frame.mp](knight-frame.mp) | Self-contained macro that takes the size as input and builds the frame in MetaPost alone. Use it without Go |
+| `framedef.mp` | Generated. Defines the frame macro; this is the file other documents read |
+| `frame.go`, `frame-[1-7].pdf`, `frame.tex`, `frame.pdf` | Generated files (removed by `make clean`) |

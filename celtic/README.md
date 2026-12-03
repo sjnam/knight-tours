@@ -1,38 +1,40 @@
-# 켈트 기사 행마
+# Celtic Knight's Tours
 
 <p align="center">
-  <img src="celtic.png" width="280" alt="켈트 기사 행마">
+  <img src="celtic.png" width="280" alt="Celtic knight's tours">
 </p>
 
-커누스(Donald E. Knuth)의 [나이트 투어 전시장](https://cs.stanford.edu/~knuth/knights.html)
-사진 [KTg](https://cs.stanford.edu/~knuth/KTg.jpg)에 걸린 걸개그림 열 점과, 그의 책
-*Selected Papers on Fun and Games* 41장 "Celtic Knight's Tours"에 실린 그림들을 다시
-그리는 MetaPost 패키지입니다.
+This MetaPost package redraws the ten wall hangings in photo
+[KTg](https://cs.stanford.edu/~knuth/KTg.jpg) of Donald E. Knuth's
+[knight's tour gallery](https://cs.stanford.edu/~knuth/knights.html), together with the
+figures in Chapter 41, "Celtic Knight's Tours," of his book *Selected Papers on Fun and
+Games*.
 
-켈트 투어는 나이트의 길을 **위아래로 번갈아 짠 끈**으로 그린 것입니다. 평면 위의 닫힌
-곡선이 한 점을 두 번 넘게 지나지 않으면 만날 때마다 위·아래를 번갈아 짤 수 있습니다.
-가우스가 1844년 12월 30일 공책에 증명 없이 적어 둔 사실입니다. 그러니 길을 따라가며
-만나는 교차점에 위·아래·위·아래를 차례로 매기기만 하면 매듭이 됩니다.
+A Celtic tour draws the knight's path as a **cord woven alternately over and under**. If a
+closed curve in the plane never passes through a point more than twice, its crossings can
+always be made to alternate between over and under. Gauss recorded this fact, without proof,
+in his notebook on December 30, 1844. So to get a knot, it's enough to follow the path and
+label the crossings over, under, over, under as they come.
 
-| 파일 | 하는 일 |
+| File | What it does |
 | --- | --- |
-| [ktknot.mp](ktknot.mp) | 투어를 켈트 매듭으로 짜서 그리는 매크로 패키지. 홀로 서고 TeX 라벨도 없음 |
-| [ktg.mp](ktg.mp) | 투어 열 가지를 적고 그림 22장을 뽑음 |
-| [Makefile](Makefile) | 빌드 |
-| [celtic.png](celtic.png) | 맨 위의 대표 그림. `make png`가 22번에서 굽는다 |
+| [ktknot.mp](ktknot.mp) | Macro package that weaves a tour into a Celtic knot and draws it. Self-contained, with no TeX labels |
+| [ktg.mp](ktg.mp) | Lists the ten tours and produces 22 figures |
+| [Makefile](Makefile) | Build rules |
+| [celtic.png](celtic.png) | The picture at the top, rendered from figure 22 by `make png` |
 
-## 만드는 법
+## Building
 
 ```sh
 make          # ktg-1.pdf ... ktg-22.pdf
-make png      # 22번(벽 통째)을 대표 그림 celtic.png로 굽는다 (ImageMagick 필요)
+make png      # render figure 22 (the whole wall) as celtic.png (needs ImageMagick)
 make clean
 ```
 
-TeX Live의 `mpost`와 `mptopdf`만 있으면 됩니다. 그림에 TeX 라벨이 없으므로
-`mptopdf ktg.mp` 한 번으로 `mpost`를 돌려 PDF까지 만듭니다.
+All you need is `mpost` and `mptopdf` from TeX Live. The figures have no TeX labels, so a
+single `mptopdf ktg.mp` runs `mpost` and produces the PDFs as well.
 
-## 사용법
+## Usage
 
 ```metapost
 input ktknot;
@@ -44,90 +46,101 @@ beginfig(1);
 endfig;
 ```
 
-매크로 `K(x, y)`가 방문 순서대로 칸을 하나씩 적고(`x`가 열, `y`가 행이며 행은 아래로
-자랍니다), 매크로 `showknot(closed, vert, grid)`가 그것을 매듭으로 짜서 놓습니다.
+The macro `K(x, y)` records the cells one at a time, in the order they are visited (`x` is the
+column and `y` is the row, with rows growing downward). Then `showknot(closed, vert, grid)`
+weaves them into a knot and places it.
 
-| 인자 | 뜻 |
+| Argument | Meaning |
 | --- | --- |
-| `closed` | 닫힌 투어인가. 참이면 마지막 칸에서 첫 칸으로 돌아오고, 거짓이면 두 끝에 구슬을 단다 |
-| `vert` | 참이면 적은 그대로 세워 놓고(벽 모습), 거짓이면 90도 눕힌다(책 모습) |
-| `grid` | 참이면 판의 타일 격자를 함께 깐다 |
+| `closed` | Whether the tour is closed. If true, the last cell leads back to the first; if false, each end gets a bead |
+| `vert` | If true, the tour stands upright as recorded (as on the wall); if false, it is turned 90 degrees onto its side (as in the book) |
+| `grid` | If true, the board's tile grid is drawn too |
 
-한 칸의 크기 `uu`는 `K`가 칸을 적을 때 곧바로 쓰이므로 **반드시 `newtour`보다 먼저**
-정해야 합니다.
+`K` uses the cell size `uu` as soon as it records a cell, so `uu` **must be set before
+`newtour`**.
 
-차림새는 둘입니다.
+There are two styles.
 
-- `paperlook` — 책에 실린 꼴. 흰 종이에 가는 테두리, 꺾이는 자리가 별 끝처럼 뾰족함.
-- `walllook` — 사진 속 걸개그림. 검은 타일 위에 흰 끈, 모서리가 진짜 끈처럼 둥긂.
+- `paperlook`: as printed in the book. Thin outlines on white paper, with turns as sharp as the
+  points of a star.
+- `walllook`: the wall hangings in the photo. White cord on black tiles, with corners rounded
+  like those of a real cord.
 
-차림새는 매개변수를 한꺼번에 정해 줄 뿐이라, 뒤에 오는 대입이 이깁니다.
+A style only sets a batch of parameters, so any later assignment wins.
 
 ```metapost
-walllook;  uu := 22bp;  brim := 0;                    % 여백 띠 없이 격자를 가장자리까지
-paperlook; uu := 26bp;  relief := 1.1;  cast := .05;  % 끈을 도드라져 보이게
+walllook;  uu := 22bp;  brim := 0;                    % no margin; the grid runs to the edge
+paperlook; uu := 26bp;  relief := 1.1;  cast := .05;  % make the cord stand out in relief
 ```
 
-손볼 만한 것은 리본 반폭 `hw`, 아래 가닥을 물리는 틈 `gap`, 꺾이는 자리를 둥글게 할지
-`roundjoin`, 바깥 호의 반지름 `bend`, 빛의 방향 `lit`과 그것에 따른 입체감 `relief`·`cast`,
-타일의 `seam`·`bevel`·`tilephase` 등입니다. 하나하나의 뜻은 [ktknot.mp](ktknot.mp)
-첫머리에 적어 두었습니다.
+Parameters worth adjusting include the ribbon's half-width `hw`; the gap `gap` by which the
+under strand is held back; `roundjoin`, which decides whether turns are rounded; the outer arc
+radius `bend`; the light direction `lit`, with the matching depth effects `relief` and `cast`;
+and the tiles' `seam`, `bevel`, and `tilephase`. Each one is explained at the beginning of
+[ktknot.mp](ktknot.mp).
 
-## 그림
+## Figures
 
-번호가 이웃한 두 장은 대개 같은 투어의 벽 모습과 책 모습입니다.
+Figures with adjacent numbers are usually the wall and book versions of the same tour.
 
-| 번호 | 판 | 투어 | 출전 |
+| Number | Board | Tour | Source |
 | --- | --- | --- | --- |
-| 1–4 | 3×16 열린 | 젤리스(1993)가 밝힌 열 가지 가운데 사진의 것. 3–4는 눕힌 꼴 | 왼쪽 맨 위, 508쪽 |
-| 5–9 | 5×10 닫힌 셋 | 회전·베르크홀트·반사, 세 갈래 대칭. 8–9는 셋을 나란히 | 왼쪽 열, Figure 20 |
-| 10–11 | 6×6 닫힌 | 오일러(1759)의 고리. 11은 가는 끈과 굵은 끈을 나란히 | 오른쪽 맨 위, Figure 5 |
-| 12–13 | 8×8 닫힌 | 젤리스의 것, 교차 76 | 오른쪽 둘째, Figure 6 |
-| 14–15 | 8×8 닫힌 | "가장 켈트다운" 고리 | 오른쪽 셋째, Figure 19(a) |
-| 16–17 | 8×8 닫힌 | 걸음 64 가운데 60이 x꼴 교차에 낌 | 오른쪽 넷째, Figure 19(b) |
-| 18–19 | 8×8 닫힌 | 켈트 투어 18,941,491가지 가운데 교차가 가장 많은 108 | 오른쪽 다섯째, Figure 10 |
-| 20–21 | 10×10 닫힌 | 90도 돌려도 제자리인 네겹 대칭 | 오른쪽 맨 아래 |
-| 22 | — | 열 점을 사진에 걸린 그대로 한 벽에 | KTg.jpg 통째 |
+| 1–4 | 3×16, open | The one in the photo, out of the ten identified by Jelliss (1993). 3–4 are laid on their side | Top left; page 508 |
+| 5–9 | 5×10, three closed | The three kinds of symmetry: rotational, Bergholtian, and reflective. 8–9 show all three side by side | Left column; Figure 20 |
+| 10–11 | 6×6, closed | Euler's cycle (1759). 11 shows it with thin and thick cord side by side | Top right; Figure 5 |
+| 12–13 | 8×8, closed | Found by Jelliss; 76 crossings | Second on the right; Figure 6 |
+| 14–15 | 8×8, closed | The "most Celtic" cycle | Third on the right; Figure 19(a) |
+| 16–17 | 8×8, closed | 60 of its 64 moves take part in x-shaped crossings | Fourth on the right; Figure 19(b) |
+| 18–19 | 8×8, closed | 108 crossings, the most among all 18,941,491 Celtic tours | Fifth on the right; Figure 10 |
+| 20–21 | 10×10, closed | Fourfold symmetry: unchanged by a 90-degree rotation | Bottom right |
+| 22 | — | All ten on one wall, hung as in the photo | The whole of KTg.jpg |
 
-투어마다 무엇이 특별한지는 [ktg.mp](ktg.mp)의 해당 대목에 길게 적어 두었습니다.
+What makes each tour special is described at length in the corresponding part of
+[ktg.mp](ktg.mp).
 
-## 매듭을 짜는 법
+## How the knot is woven
 
-매크로 `drawknot`이 하는 일은 넷입니다.
+The macro `drawknot` does four things.
 
-1. 꼭짓점마다 리본 양옆의 마이터 점을 잡는다.
-2. 걸음끼리 만나는 곳을 모두 찾아 걸음마다 거리순으로 줄 세운다.
-3. 길을 따라가며 교차점에 위아래를 번갈아 매긴다. 같은 교차점의 두 번째 만남이 앞서와
-   반대가 아니면 그 투어는 매듭으로 짜이지 않는다는 뜻이니 소리 내어 알린다.
-4. 아래로 지나는 자리를 도려내고, 남은 토막마다 리본을 그린다.
+1. At each vertex, it finds the miter points on both sides of the ribbon.
+2. It finds every place where two moves meet and sorts those places by distance along each move.
+3. It follows the path, labeling the crossings alternately over and under. If the second visit to
+   a crossing doesn't get the opposite label from the first, the tour can't be woven into a knot,
+   and the macro reports it.
+4. It cuts away the places where the path passes under, then draws a ribbon for each remaining
+   piece.
 
-4번이 요령입니다. 도려내고 나면 어떤 토막도 서로 겹치지 않으니 그리는 차례를 따질 일이
-없습니다. 위에서 아래로 덮어 그리는 흔한 수법과 달리 배경이 무엇이든 상관없어, 흰 종이든
-검은 벽걸이든 같은 코드로 그려집니다.
+Step 4 is the trick. Once the cuts are made, no two pieces overlap, so the drawing order doesn't
+matter. The usual method paints upper strands over lower ones and depends on the background. This
+one doesn't, so the same code works on white paper and on a black wall hanging.
 
-도려내는 선은 걸음에 직각이 아니라 **위 가닥과 나란합니다.** 커누스의 그림에서 아래
-가닥의 두 테두리가 저마다 위 가닥의 테두리에 가서 닿기 때문입니다. 그래서 아래 가닥의
-왼쪽과 오른쪽이 서로 다른 거리에서 끊기고, 잘린 자국이 비스듬해집니다.
+The cuts are not perpendicular to the move but **parallel to the strand that passes over.** In
+Knuth's figures, each of the under strand's two outlines runs until it touches the outline of the
+over strand. The left and right sides of the under strand therefore stop at different distances,
+and the cut is slanted.
 
-## 사진에 맞춘 것
+## Matching the photo
 
-벽 차림새의 값은 사진 속 걸개그림에 맞추었습니다.
+The values for the wall style were fitted to the hangings in the photo.
 
-- **끈의 굵기**는 한 칸의 0.11배쯤입니다.
-- **둥근 모서리**의 `bend`는 1.8입니다. 1.5는 너무 뾰족했고 2.0은 끝이 납작했습니다.
-- **타일**은 열과 행을 더해 짝수인 칸이 어둡고 홀수인 칸이 밝습니다. 격자가 눈에
-  들어오는 까닭은 면의 명암이 아니라 밝은 테두리입니다. 틈은 꽤 넓고, 네 귀는 아주
-  조금만 둥급니다.
-- **벽**에서는 걸개 열 점이 모두 벽의 타일 격자에 칸 단위로 맞추어 걸려 있습니다. 벽
-  얼룩은 걸개에 가까울수록 밝고 2×2씩 뭉치는데, 그 모습을 흉내 냈습니다.
+- **Cord width** is about 0.11 of a cell.
+- **Rounded corners** use a `bend` of 1.8. At 1.5 they were too sharp, and at 2.0 the tips were
+  flat.
+- **Tiles** are dark where row plus column is even and light where it is odd. What makes the grid
+  visible is not the shading of the faces but their bright outlines. The gaps are fairly wide, and
+  the four corners are only slightly rounded.
+- **On the wall**, all ten hangings line up with the wall's own tile grid, to the cell. The
+  mottling of the wall gets lighter near the hangings and clumps in 2×2 blocks, and the figure
+  imitates that.
 
-왼쪽 열의 5×10 셋은 책의 Figure 20과 같되 걸린 차례가 위에서부터 (b)-(a)-(c)입니다.
+The three 5×10 tours in the left column are the same as those in the book's Figure 20, but they
+hang in the order (b), (a), (c) from top to bottom.
 
-## 이 패키지를 빌려 쓰는 곳
+## Who else uses this package
 
-이웃한 두 디렉터리가 [ktknot.mp](ktknot.mp)에서 차림새 둘과 바탕·격자 매크로
-(`setboard`, `backdrop`, `gridboard`)를 빌려 씁니다. 그래서 그 그림들이 이 걸개그림들과
-한 살림이 됩니다. 이 파일을 옮기거나 이름을 바꾸면 그쪽 빌드가 깨집니다.
+Two neighboring directories borrow the two styles and the background and grid macros (`setboard`,
+`backdrop`, `gridboard`) from [ktknot.mp](ktknot.mp), so their figures match these hangings.
+Moving or renaming the file breaks their builds.
 
-- [long-and-skinny](../long-and-skinny/) — 폭 3칸짜리 띠들
-- [noncross](../noncross/) — 제 길을 가로지르지 않는 고리들
+- [long-and-skinny](../long-and-skinny/): strips three cells wide
+- [noncross](../noncross/): cycles that never cross their own path

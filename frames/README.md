@@ -1,12 +1,12 @@
-# 커누스의 겹친 기사 행마 액자
+# Knuth's Nested Knight's Tour Frames
 
 <p align="center">
-  <img src="frames.png" width="600" alt="커누스의 겹친 기사 행마 액자">
+  <img src="frames.png" width="600" alt="Knuth's nested knight's tour frames">
 </p>
 
-커누스(Donald E. Knuth)의 [나이트 투어 전시장](https://cs.stanford.edu/~knuth/knights.html)
-맨 마지막 그림([KTf](https://cs.stanford.edu/~knuth/KTf.jpg))에 있는 **겹친 액자**를
-그림에서 간선 단위로 읽어 되살린 것입니다. 커누스는 이렇게 적었습니다.
+This is a reconstruction, read edge by edge from the picture, of the **nested frames** in the very
+last picture ([KTf](https://cs.stanford.edu/~knuth/KTf.jpg)) of Donald E. Knuth's
+[knight's tour gallery](https://cs.stanford.edu/~knuth/knights.html). Knuth writes:
 
 > The wall to the left of the elevator on level 8 completes the exhibit by
 > illustrating a brand-new kind of knight's tour, not previously studied: A set of
@@ -16,170 +16,182 @@
 > level 4. For several days I feared that such tours would be impossible; but
 > suddenly everything clicked into place.
 
-세 액자는 저마다 폭 3칸 사각 테두리를 한 붓에 도는 진짜 닫힌 나이트 투어입니다. 이
-프로그램은 그것을 되살려 **정말 그러한지 검증하고**, 세 투어를 한 중심에 겹쳐 그립니다.
-겹을 구분하려고 바깥 55×55는 붉게, 31×31은 푸르게, 안쪽 7×7은 초록으로 칠합니다.
+Each of the three frames is a genuine closed knight's tour that runs all the way around a square
+border three cells wide. This program reconstructs them, **verifies that they really are such
+tours**, and draws the three around a common center. To tell them apart, the outer 55×55 frame is
+red, the 31×31 is blue, and the inner 7×7 is green.
 
-이웃한 [deco-frame](../deco-frame/) 프로젝트와는 하는 일이 다릅니다. `frame`은 커누스의
-별무늬로 **임의 크기의** 직사각 액자를 새로 짓는 생성기이고, 여기 `frames`는 커누스의
-**원본 세 투어 그 자체**를 되살려 검증하고 전시합니다.
+The neighboring [deco-frame](../deco-frame/) project does a different job. Its program, `frame`, is
+a generator that builds new rectangular frames **of any size** from Knuth's star pattern. This one,
+`frames`, reconstructs, verifies, and displays Knuth's **three original tours themselves**.
 
-## 필요한 것
+## Requirements
 
-| 도구 | 용도 |
+| Tool | Purpose |
 | --- | --- |
-| Go 1.26 이상 | `frames.go` 실행 |
-| GWEB (`gtangle`, `gweave`) | `.gw`에서 Go 소스와 TeX 문서를 뽑아냄 |
-| TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost 그림과 문서 조판 |
-| `kotexgweb`, `pic.tex` | 한글 GWEB 매크로와 그림 삽입 매크로 |
-| Noto CJK 폰트 | 한글 조판 |
+| Go 1.26 or later | Runs `frames.go` |
+| GWEB (`gtangle`, `gweave`) | Extracts the Go source and the TeX document from the `.gw` file |
+| TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost figures and typesetting |
+| `kotexgweb` | GWEB macros for Korean |
+| Noto CJK fonts | Korean typesetting |
 
-`go.mod`는 따로 두지 않고 상위 디렉터리의 모듈(`github.com/sjnam/knight-frame`)에
-얹혀 있습니다.
+There is no separate `go.mod` here; the program belongs to the module in the parent directory
+(`github.com/sjnam/knight-frame`).
 
-## 빌드
+## Building
 
 ```sh
 make         # gtangle → go run → mpost → mptopdf → gweave → luatex
-make png     # 벽에 걸린 꼴(frames-2.pdf)을 대표 그림 frames.png로 굽는다 (ImageMagick 필요)
-make clean   # 생성물 제거
+make png     # render the wall version (frames-2.pdf) as frames.png (needs ImageMagick)
+make clean   # remove generated files
 ```
 
-문서 `frames.pdf`(27쪽)와 겹친 액자 그림 `frames-1.pdf`가 나옵니다.
+This produces the document `frames.pdf` (27 pages) and the picture of the nested frames,
+`frames-1.pdf`.
 
-프로그램만 돌려 검증 결과를 보려면 이렇게 합니다.
+To run only the program and see the results of the checks:
 
 ```sh
 go run frames.go
 ```
 
+The program prints its report in Korean. In English it reads:
+
 ```text
- 7×7  액자: 칸  48개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 0개
-31×31 액자: 칸 336개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 3개
-55×55 액자: 칸 624개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 7개
-모티프 대조: 011-223-110-212-131-222가 knuthMod와 같은 무늬 ✓ (창 안의 이음 102개)
-구성법 대조: 31·55의 모서리 매듭이 같고, 되지은 액자가 원본과 일치 ✓
-재료 지문: 74dc9931 (frame이 찍는 것과 같아야 한다)
-7×7은 구성법 밖: 매듭 넷을 얹으면 이음 70개가 쌓인다 (필요한 것은 48개, 커누스의 것은 모두 그 안에 있다)
-7×7 후보: 차수 2인 부분집합 19가지, 그중 닫힌 투어 7가지 — 커누스의 것은 그중 하나일 뿐이다
-겹친 액자 frames.mp를 썼다 (7·31·55, 진짜 닫힌 투어 셋).
+ 7×7  frame:  48 cells, a single closed knight's tour ✓, 0 modules per side
+31×31 frame: 336 cells, a single closed knight's tour ✓, 3 modules per side
+55×55 frame: 624 cells, a single closed knight's tour ✓, 7 modules per side
+Motif check: 011-223-110-212-131-222 is the same pattern as knuthMod ✓ (102 edges in the window)
+Construction check: 31 and 55 have the same corner knots, and the rebuilt frames match the originals ✓
+Material fingerprint: 74dc9931 (must equal the one frame prints)
+7×7 is outside the construction: four knots pile up 70 edges (48 are needed, and Knuth's are all among them)
+7×7 candidates: 19 subsets with all degrees 2, of which 7 are closed tours; Knuth's is just one of them
+Wrote the nested frames to frames.mp (7, 31, 55: three genuine closed tours).
 ```
 
-## 투어를 적는 법
+## How a tour is recorded
 
-투어 하나는 **출발 칸과 이동 열**로 적습니다. 이동 열의 글자 하나는 나이트가 갈 수 있는
-여덟 방향의 번호(`0`–`7`)이니, 한 액자를 도는 나이트의 발자국을 그대로 옮긴 것입니다.
+A tour is recorded as **a starting cell and a string of moves**. Each character of the string is the
+number (`0`–`7`) of one of the knight's eight directions, so the string is a direct transcript of
+the knight's steps around the frame.
 
 ```go
 {cell{-6, -6}, "040573030550737575700346415212657520262750564737"}
 ```
 
-세 액자를 한 중심에 겹치기 좋도록 **두 배 좌표**를 씁니다. 중심이 원점이고 칸은 짝수
-자리에 놓이므로, 나이트 한 걸음은 방향 벡터를 두 배 한 것입니다. 세 이동 열의 길이는
-48·336·624걸음으로, 폭 3칸 테두리의 칸 수 `12N-36`과 정확히 맞습니다.
+To make it easy to draw the three frames around one center, the program uses **doubled
+coordinates**. The center is the origin and the cells lie at even positions, so a knight's move is
+twice its direction vector. The three strings have 48, 336, and 624 moves, which is exactly
+`12N-36`, the number of cells in a border three cells wide.
 
-## 검증하는 것
+## What is verified
 
-- **해밀턴** — 이동 열을 되짚어 칸으로 펼친 뒤, 모든 칸이 꼭 한 번씩만 나오는지 봅니다.
-- **닫힘** — 마지막 걸음이 출발 칸으로 돌아오는지 봅니다.
-- 걸음마다 나이트 거리인 것은 이동 열을 방향 번호로 지었으니 절로 참입니다. 위 둘이 다
-  참이면 하나의 닫힌 나이트 투어입니다.
-- **모티프** — 커누스가 42장에 적어 둔 level 4 프리즈 모티프를 풀어 `knuthMod`와 같은
-  무늬인지 봅니다(아래 "마디는 어디서 왔나").
-- **재귀** — 커누스의 "마디를 끼워 넣어 자란다"는 말을 확인합니다. 투어를 판 좌표의 이음
-  집합으로 옮긴 뒤 위쪽 변을 훑어, 주기 6인 별무늬 한 마디(`knuthMod`, 이음 18개)가
-  통째로 놓인 자리를 셉니다. 변마다 **0 → 3 → 7**개로, 큰 액자일수록 마디가 많습니다.
-  가장 작은 7×7은 마디가 통째로 들어설 자리가 없어 네 모서리가 바로 맞물린 바탕꼴입니다.
+- **Hamiltonicity**: the string of moves is expanded into cells, and every cell must appear exactly
+  once.
+- **Closure**: the last move must return to the starting cell.
+- Every step is automatically a knight's move, because the string consists of direction numbers. So
+  if the two conditions above hold, the result is a single closed knight's tour.
+- **Motif**: the motif that Knuth gives for the level 4 frieze is decoded by the rules of Chapter 42
+  and must give the same pattern as `knuthMod` (see "Where the module comes from" below).
+- **Recursion**: Knuth's statement that the frames grow by inserting modules is confirmed. The tour
+  is converted into a set of edges in board coordinates, and the program scans the top side for
+  places where a whole module of the period-6 star pattern (`knuthMod`, 18 edges) is present. The
+  counts per side are **0 → 3 → 7**, so larger frames have more modules. The smallest, 7×7, has no
+  room for a whole module; it is the base case, in which the four corners interlock directly.
 
-## 마디는 어디서 왔나
+## Where the module comes from
 
-커누스는 겹친 액자가 "the modules that were used in the frieze on **level 4**"를 끼워 넣어
-자란다고 했습니다. 그 level 4 프리즈의 모티프는 전시장 안내글의 **다른 층** 대목,
-[Level 3: Long and skinny tours](https://cs.stanford.edu/~knuth/knights.html)에 적혀
-있습니다.
+Knuth says that the nested frames grow by inserting "the modules that were used in the frieze on
+**level 4**." The motif of that level 4 frieze is given in the part of his gallery notes about a
+**different level**,
+[Level 3: Long and skinny tours](https://cs.stanford.edu/~knuth/knights.html):
 
 > One can verify that, on level 4, 2*n* copies of the motif `011-223-110-212-131-222` will
 > give a 3×(12*n*+14) cycle.
 
-묶음이 여섯이니 **3×6 블록, 칸 18개**입니다. 닫힌 투어는 칸마다 이음이 둘이라 한 주기의
-이음 수가 곧 칸 수이니, 그림에서 읽어 낸 `knuthMod`의 이음 **18개**와 맞아떨어집니다.
-변의 길이도 7→31→55가 모두 **24칸씩** 늘었는데 이는 6칸짜리 마디 **넷**으로, 그가 말한
-"inserting **four** of the modules" 그대로입니다.
+There are six groups, so this is **a 3×6 block with 18 cells**. A closed tour has two edges at every
+cell, so the number of edges in one period equals the number of cells, which agrees with the **18**
+edges of `knuthMod` read off the picture. The side lengths 7 → 31 → 55 also grow by **24 cells** each
+time. That is **four** modules of 6 cells, just as he says: "inserting **four** of the modules."
 
-### 모티프를 풀어 직접 대조합니다
+### Decoding the motif for a direct comparison
 
-표기법은 그의 책 *Selected Papers on Fun and Games* 42장 "Long and Skinny Knight's Tours"에
-정의되어 있습니다. 42장은 3×n 투어를 **열 단위로 이어 붙이는 상태 기계**로 봅니다. 열을
-하나 붙일 때 새 열의 세 칸으로 어떤 이음이 들어오는지를 세 자리 수 *abc*로 적고, 자리마다
-값이 더해집니다(p.514).
+The notation is defined in Chapter 42, "Long and Skinny Knight's Tours," of his book *Selected Papers
+on Fun and Games*. Chapter 42 treats a 3×n tour as a **state machine that appends one column at a
+time**. For each new column, a three-digit number *abc* records which edges enter its three cells,
+and the values within each digit add up (page 514).
 
-| 자리 | `+1` | `+2` |
+| Digit | `+1` | `+2` |
 | --- | --- | --- |
 | *a* → (0,j) | (1,j−2)—(0,j) | (2,j−1)—(0,j) |
 | *b* → (1,j) | (0,j−2)—(1,j) | (2,j−2)—(1,j) |
 | *c* → (2,j) | (0,j−1)—(2,j) | (1,j−2)—(2,j) |
 
-나이트가 새 열로 들어오는 길은 이 여섯뿐이라 빠짐이 없습니다. (`+4`는 열린 투어의 양 끝을
-다루는 가상 꼭짓점 ∞로 가는 이음이라 닫힌 투어에는 나오지 않습니다.)
+A knight can enter a new column in only these six ways, so nothing is missing. (`+4` is an edge to the
+virtual vertex ∞, which handles the two ends of an open tour, so it doesn't occur in closed tours.)
 
-이 규칙으로 `011-223-110-212-131-222`를 풀면 한 주기에 이음이 정확히 **18개** 나오고,
-그 무늬가 `knuthMod`로 짠 무늬와 **열 위상만 다를 뿐 완전히 같습니다**(회전도 뒤집기도
-필요 없음). 프로그램이 매 실행마다 이것을 확인하고, 어긋나면 그 자리에서 멈춥니다.
+Decoding `011-223-110-212-131-222` by these rules gives exactly **18** edges per period, and the
+pattern is **identical to the one made from `knuthMod` except for a shift of columns**. No rotation or
+reflection is needed. The program confirms this on every run and stops immediately if there is a
+mismatch.
 
-그러니 `knuthMod`에는 이제 **근거가 둘**입니다 — 커누스의 그림에서 읽어 낸 것과,
-커누스가 손수 적은 문자열에서 푼 것. 둘이 일치합니다.
+So `knuthMod` now rests on **two sources**: what was read off Knuth's picture, and what was decoded
+from the string he wrote down himself. The two agree.
 
-참고로 **level 8에도 프리즈가 따로 있습니다**(모티프 `133-122-011-023-131-110-231-223-001-101`,
-3×(10*n*+20) 고리). 그것은 엘리베이터 *문 위*에 있고, 우리가 다루는 겹친 액자는 같은 층
-*왼쪽 벽*에 있는 다른 작품입니다.
+Incidentally, **level 8 has a frieze of its own** (motif `133-122-011-023-131-110-231-223-001-101`, a
+3×(10*n*+20) cycle). It is *above the door* of the elevator, whereas the nested frames treated here
+are a different work, on the *wall to the left* on the same level.
 
-## 구성법 대조 — 두 프로그램의 감시 장치
+## Checking the construction: two programs watching each other
 
-이웃한 [deco-frame](../deco-frame/)은 커누스의 무늬로 **새로운 크기**의 액자를 짓습니다. 여기 읽어
-낸 투어는 그 구성법이 옳은지 재어 볼 **근거 자료**입니다. 실제로 frame이 처음에 모서리를
-틀리게 짓고 있던 것을 이 대조로 찾아냈습니다.
+The neighboring [deco-frame](../deco-frame/) builds frames of **new sizes** from Knuth's pattern. The
+tours read off here are the **reference data** for testing whether that construction is right. In
+fact, this comparison is how I discovered that `frame` was at first building the corners incorrectly.
 
-그래서 그 대조를 프로그램 안에 넣었습니다. 이 프로그램은 커누스의 투어에서 마디를 걷어 낸
-나머지로 **모서리 매듭을 스스로 뽑아내고**, 그것으로 액자를 되지어 원본과 견줍니다.
+So I put the comparison into the program. It removes the modules from Knuth's tours, **extracts the
+corner knots by itself** from what remains, rebuilds the frames from them, and compares the results
+with the originals.
 
-1. 31×31과 55×55에서 뽑은 매듭이 같은지 — 크기와 무관한 재료여야 합니다.
-2. 뽑은 매듭으로 되지은 액자가 커누스의 것과 이음 하나까지 같은지.
-3. 매듭 넷의 **지문**(FNV-1a)을 찍습니다. frame도 제가 지닌 `knuthCorners`의 지문을 같은
-   방식으로 찍으니, 두 수가 다르면 어느 한쪽이 틀어진 것입니다.
+1. The knots extracted from 31×31 and 55×55 must be the same, because the materials should not depend
+   on the size.
+2. The frames rebuilt from the extracted knots must match Knuth's, edge for edge.
+3. The program prints a **fingerprint** (FNV-1a) of the materials. `frame` prints the fingerprint of
+   its own materials, including `knuthCorners`, in the same way, so if the two numbers differ, one of
+   the programs has gone wrong.
 
-어긋나면 빌드가 그 자리에서 멈춥니다. 지문이 특히 중요한데, `knuthCorners`를 잘못 건드려도
-frame은 여전히 "하나의 닫힌 투어 ✓"를 통과하기 때문입니다. 커누스의 것이 아닐 뿐이지요.
-그것을 잡아내는 것은 지문뿐입니다.
+If the first or second check fails, the build stops immediately. The fingerprint is especially
+important, because even if `knuthCorners` is damaged, `frame` may still report "a single closed
+tour ✓". It just isn't Knuth's, and only the fingerprint can catch that.
 
-### 7×7만 이동 열로 적는 까닭
+### Why only 7×7 has to be given as a string of moves
 
-**재료가 모자라서가 아닙니다.** 매듭 넷을 7×7 판에 그대로 얹으면 판 안에 이음이 **70개**나
-쌓이는데 필요한 것은 **48개**입니다. 게다가 커누스의 48개는 그 70개 안에 하나도 빠짐없이
-들어 있습니다. 모자란 게 아니라 22개가 남아도는 것입니다.
+**It isn't for lack of material.** If the four knots are placed on a 7×7 board as they are, **70** edges
+pile up on the board, while only **48** are needed. Moreover, every one of Knuth's 48 edges is among
+those 70. Nothing is missing; there are 22 too many.
 
-까닭은 매듭끼리 포개져서입니다. 매듭 하나는 모서리에서 세로로 8줄, 가로로 7칸을 차지하니,
-한 변에는 한 매듭의 가로팔(7칸)과 이웃 매듭의 세로팔(8칸)이 나란히 놓여 각각 `0..6`열과
-`N-8..N-1`열을 차지합니다.
+The reason is that the knots overlap. A knot extends 8 rows down and 7 cells across from its corner. So
+along one side, the horizontal arm of one knot (7 cells) and the vertical arm of the next (8 cells) lie
+in a row, occupying columns `0..6` and `N-8..N-1`.
 
-| N | 매듭 둘이 한 변에서 차지하는 자리 | 사이 |
+| N | Where the two knots lie along a side | Between them |
 | --- | --- | --- |
-| 31 | `0..6` 과 `23..30` | 벌어짐 — 그 틈을 마디가 메움 |
-| 13 | `0..6` 과 `5..12` | 2칸 겹침 — 서로 맞물림 (성한 겹침의 한계) |
-| 7 | `0..6` 과 **`-1..6`** | 뒤엣것이 판 밖에서 시작 — 포개짐 |
+| 31 | `0..6` and `23..30` | A gap, which the modules fill |
+| 13 | `0..6` and `5..12` | An overlap of 2 cells: they interlock (the limit of a sound overlap) |
+| 7 | `0..6` and **`-1..6`** | The second starts off the board: they lie on top of each other |
 
-포개지면 칸마다 이음이 둘을 넘고, 남아도는 22개 중 어느 것을 덜지는 구성법이 말해 주지
-않습니다. 그러니 7×7은 이 구성법의 **산물이 아니라 그것이 자라 나온 바탕**입니다. 커누스가
-"네 마디를 끼워 넣어" 다음 액자를 얻는다고 한 출발점이지요. frame이 `n ≥ 13`을 요구하는
-것도 똑같은 까닭입니다.
+When the knots lie on top of each other, cells get more than two edges, and the construction doesn't say
+which of the 22 extra edges to remove. So 7×7 is **not a product of this construction but the base from
+which it grew**: the starting point from which Knuth gets the next frame by "inserting four of the
+modules." `frame` requires `n ≥ 13` for exactly the same reason.
 
-이 70과 48도 말로만 두지 않고 프로그램이 실제로 세어 확인합니다.
+The numbers 70 and 48 are not just claimed here; the program actually counts them.
 
-## 파일
+## Files
 
-| 파일 | 설명 |
+| File | Description |
 | --- | --- |
-| [frames.gw](frames.gw) | GWEB 원본. Go 소스와 해설 문서를 겸함 |
-| [Makefile](Makefile) | 빌드 |
-| [frames.png](frames.png) | 맨 위의 대표 그림. `make png`가 `frames-2.pdf`에서 굽는다 |
-| `decoframe.pdf` | 문서의 페이지 배경으로 쓰는 세로 액자. `frame` 프로젝트가 지은 것 |
-| `frames.go`, `frames.mp`, `frames-1.pdf`, `frames.tex`, `frames.pdf` | 생성물 (`make clean` 대상) |
+| [frames.gw](frames.gw) | The GWEB source: both the Go program and its documentation |
+| [Makefile](Makefile) | Build rules |
+| [frames.png](frames.png) | The picture at the top, rendered from `frames-2.pdf` by `make png` |
+| `decoframe.pdf` | The portrait frame used as the document's page background, built by the `frame` project |
+| `frames.go`, `frames.mp`, `frames-1.pdf`, `frames.tex`, `frames.pdf` | Generated files (removed by `make clean`) |
