@@ -1,13 +1,14 @@
-% 이 데모는 Knuth의 나이트 투어 전시장 맨 마지막 그림(KTf)의 액자 무늬를 좇아,
-% 폭 3칸 사각 테두리를 도는 진짜 닫힌 나이트 투어로 이 문서의 모든 페이지를 두른다.
-\input kotexgweb
+% This demo follows the frame pattern in the very last picture (KTf) of Knuth's
+% knight's tour gallery, and surrounds every page of this document with a genuine
+% closed knight's tour that runs around a rectangular border three cells wide.
 
-% 모든 페이지를 액자로 두른다. 액자 그림은 LuaTeX의 기본 명령으로 한 번만 읽어
-% 두고 쪽마다 그것을 가리킨다---쪽마다 새로 읽으면 PDF에 같은 그림이 쪽 수만큼
-% 실린다. \FrameBG는 세로 자리를 차지하지 않는(=\vbox to 0pt) 액자
-% 덧그림으로, 본문 상자 위에 겹쳐 찍힌다. 액자를 텍스트 영역보다 크게 그려
-% 테두리가 종이 여백에 걸치게 한다. 본문 페이지는 \plainoutput이 내보내므로 그것을
-% 다시 정의해 \FrameBG를 얹는다.
+% Put a frame around every page. The frame picture is read only once, with
+% LuaTeX's own primitives, and every page refers to it---reading it anew on each
+% page would put as many copies of the same picture into the PDF as there are
+% pages. \FrameBG is a frame overlay that takes up no vertical space
+% (=\vbox to 0pt), printed on top of the page body. The frame is drawn larger
+% than the text area so that its border reaches into the paper margins. Text
+% pages are shipped out by \plainoutput, so we redefine it to add \FrameBG.
 \saveimageresource width 7.55in height 11.05in {frame-1.pdf}
 \edef\decoframe{\the\lastsavedimageresourceindex}
 \def\FrameBG{\vbox to 0pt{\vskip-.72in
@@ -16,9 +17,10 @@
 \def\plainoutput{\shipout\vbox{\FrameBG\makeheadline\pagebody\makefootline}%
   \advancepageno \ifnum\outputpenalty>-20000 \else\dosupereject\fi}
 
-% 색인은 2단 조판이라 \plainoutput이 아니라 gwebmac의 \coloutput이 직접 shipout
-% 한다. 그 shipout에도 \FrameBG를 얹어 색인 페이지까지 액자로 두른다(정의는
-% gwebmac의 것을 그대로 옮기고 맨 앞에 \FrameBG만 더한 것이다).
+% The index is set in two columns, so it is shipped out not by \plainoutput but
+% directly by gwebmac's \coloutput. We add \FrameBG to that shipout too, so that
+% the index pages are framed as well (the definition is gwebmac's, copied as is,
+% with only \FrameBG added at the front).
 \def\coloutput{%
   \if L\lr
     \global\setbox\lbox=\box255 \gdef\lr{R}%
@@ -31,17 +33,24 @@
     \global\setbox\sbox=\vbox{}\global\vsize=\pageheight \gdef\lr{L}%
   \fi}
 
-% 문서 전체가 아닌 타이틀 페이지만 액자로 두루고 싶으면 어것을 사용한다.
+% To frame only the title page rather than the whole document, use this.
 %\def\topofcontents{
 %  \vbox to 0pt{\vskip-.72in
 %    \moveleft.63in\hbox{\useimageresource\decoframe}\vss}%
 %  \vskip.6in \centerline{\titlefont\Gtitle}\vskip.7in\vfill}
 
-% 코드 안의 한 조각만 빨갛게 물들이는 짝. gweave만 보고 gtangle은 지나치는
-% @t...@> 안에 넣어 쓰므로 뽑아 낸 Go 소스에는 흔적이 남지 않는다. PDF의 색은
-% 스택이라 TeX의 그룹에 갇히지 않고, 켠 자리부터 끈 자리까지 그대로 이어진다.
+% A pair that colors just one piece of the code red. They go inside @t...@>,
+% which gweave sees and gtangle skips, so the extracted Go source keeps no trace
+% of them. Colors in PDF are a stack, not confined to TeX's groups, so the color
+% runs from where it is turned on to where it is turned off.
 \def\redon{\pdfextension literal{1 0 0 rg}}
 \def\redoff{\pdfextension literal{0 g}}
+
+% The Computer Modern fonts have no multiplication sign or check mark as
+% characters, so the two that the program prints are made active and drawn
+% from the math fonts.
+\catcode`\×=13 \def×{\leavevmode\hbox{$\times$}}
+\catcode`\✓=13 \def✓{\leavevmode\hbox{$\surd$}}
 
 \def\verbatim{\begingroup
   \def\do##1{\catcode`##1=12 } \dospecials
@@ -52,54 +61,61 @@
   \gdef\verbatimgobble#1^^M{}}
 \def\adj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\!}}
 
-% 메타포스트 글꼴에 사용한다.
+% For the METAPOST logo.
 \font\logo=logo10
 
-\def\title{나이트 장식 액자}
+\def\title{KNIGHT FRAMES}
 
-@* 페이지를 두르는 나이트 액자. 커누스의 \pdfURL{{\it 나이트 투어 전시장}}%
-{https://cs.stanford.edu/\TILDE/knuth/knights.html}의 맨 마지막
-그림은 폭이 딱 3칸인 사각 테두리를 나이트가 도는 투어를, 여섯 꼭짓점
-별(육각성)이 촘촘히 맞물린 띠처럼 짜 넣은 겹친 액자다. 그는 이렇게 적어 두었다:
+@* A knight's frame around the page. The very last picture in Knuth's
+\pdfURL{{\it knight's tour gallery}}%
+{https://cs.stanford.edu/\TILDE/knuth/knights.html} shows nested frames: tours
+in which a knight runs around a rectangular border exactly three cells wide,
+woven like a band of tightly interlocked six-pointed stars (hexagrams). He wrote:
 \smallskip
-{\narrower\narrower\noindent\it
-8층 엘리베이터 왼쪽 벽은 여태 연구된 적 없는 아주 새로운 종류의 나이트 투어를 보이며
-이 전시를 마무리한다: 저마다 폭이 딱 세 칸인 겹친 액자 한 벌이다. 여기 $7\times7$
-액자가 $31\times31$ 액자 안에 들고, 그것이 다시 $55\times55$ 액자 안에 든
-것을 본다. 큰 액자는 저마다 그다음으로 작은 액자에 {\rm``{\it 4층 프리즈에 쓰인
-마디\/}''} 넷을 끼워 넣어 얻는다. 며칠 동안 나는 그런 투어가 불가능하지 않을까 두려웠다.
-그런데 갑자기 {\rm``{\it 모든 것이 제자리를 찾았다\/}.''}
+{\narrower\narrower\noindent\sl
+The wall to the left of the elevator on level 8 completes the exhibit by
+illustrating a brand-new kind of knight's tour, not previously studied: A set
+of nested frames, each only three cells wide. Here we see a $7\times7$ frame
+inside a $31\times31$ frame inside a $55\times55$ frame. Each larger frame is
+obtained from the next-smaller one by inserting four of the modules that were
+used in the frieze on level~4! For several days I feared that such tours would
+be impossible; but suddenly everything clicked into place.
 \smallskip}
 \noindent
-나는 이 무늬로 종이(A4)처럼 세로가 긴 직사각형 액자를 지어, 이 문서의 페이지를
-두르는 배경으로 쓰려 한다. 그의 별무늬로 {\it 새로운 크기의 직사각\/} 액자를 짓되,
-그것 역시 진짜 하나의 닫힌 투어가 되게 한다.
+I want to use this pattern to build a rectangular frame that is taller than it
+is wide, like paper (A4), and to use it as the background that surrounds the
+pages of this document. The frame is to be made of his star pattern in {\it a
+new rectangular size}, and it too must be a genuine single closed tour.
 
-먼저 커누스의 무늬를 그의 \pdfURL{{\it 그림}}%
-{https://cs.stanford.edu/\TILDE/knuth/KTf.jpg}%
-에서 간선 단위로 읽어 냈다.
-{\it 모든 칸이 정확히 두 이음\/}을 갖는 깨끗한 투어다. 무늬의 주기는 여섯 칸,
-곧은 변의 한 마디는 열여덟 개의 이음이고, 모서리를 도는 매듭은 서른 개의 이음이었다.
-이 둘이 이 액자의 두 재료다.
+First I read Knuth's pattern off his \pdfURL{{\it picture}}%
+{https://cs.stanford.edu/\TILDE/knuth/KTf.jpg}, edge by edge.
+It is a clean tour in which {\it every cell has exactly two edges}. The pattern
+has period six; one module of a straight side has eighteen edges, and the knot
+that turns a corner has thirty. These two are the materials of the frame.
 
-처음에 나는 매듭을 {\it 하나\/}만 읽어 내어서 네 모서리에 돌려 놓았다. 그랬더니 모든 칸이
-차수(degree)가 $2$가 되기는 해도 변마다 고리 하나씩 {\it 네 개의 닫힌 고리\/}로 갈려서,
-이웃한 두 고리를 2-opt 알고리즘으로 이어 붙여 하나로 꿰야 했다. 그런데 그렇게 지은 액자를
-커누스의 것과 간선 단위로 견주어 보니 모서리가 서로 달랐다. 2-opt가 바꿔치울 수 있는 이음이
-하필 모서리에만 있었기 때문인데, 이 ``하필''이 실은 피할 길 없는 것이었음을 뒤에서 자세히 밝힌다.
+At first I read off just {\it one} knot and rotated it into the four corners.
+Every cell then had degree~$2$, but the edges split into {\it four closed
+cycles}, one per side, and neighboring cycles had to be threaded into one with
+the 2-opt algorithm. But when I compared the frame built that way with Knuth's,
+edge by edge, the corners differed. The edges that 2-opt could exchange happened
+to lie only in the corners---and, as I will explain in detail later, this
+``happened to'' was in fact unavoidable.
 
-그래서 그의 투어에서 네 모서리를 {\it 따로따로\/} 읽어 내 보았다. 놀랍게도 넷이 같지
-않았다---기본꼴 하나에, 이음 다섯이 다른 것과 둘이 다른 것, 그러니까 서로 다른 매듭
-{\it 세 종류\/}를 그는 자리마다 골라 쓰고 있었다. 고리를 잇는 {\it 건너뜀이 매듭 안에
-이미 들어 있는\/} 것이다. 그것이 그가 말한 ``{\it 모든 것이 제자리를 찾았다\/}''의 정체다.
-그래서 이 프로그램은 2-opt를 쓰지 않는다. 네 매듭을 어느 자리에 놓을지만 고르면
-하나의 닫힌 투어가 저절로 나온다.
+So I read off the four corners of his tour {\it separately}. To my surprise the
+four were not all alike: there was a basic form, one that differs from it in
+five edges, and one that differs in two. He was choosing among {\it three
+different kinds} of knot, one for each place. {\it The jumps that join the
+cycles are already built into the knots.} That is what he meant by
+``{\sl everything clicked into place}.'' So this program does not use 2-opt.
+Just choose where to put the four knots, and a single closed tour comes out by
+itself.
 
-@ 이 프로그램은 명령행으로 액자의 세로와 가로의 길이를 $N_h$, $N_w$의 매개변수로 받는다.
-각 변이 $13$ 이상이면서 $6$으로 나눈 나머지가 $1$이기만 하면 어떤 직사각형이든 만들어 낸다.
-명령행 액자 크기의 기본값은 $103\times73$(A4 비율)이고, 이 문서 자체가 그 액자를
-사용하는 한 예가 되는데, 만든 액자를 곧바로 이 문서의 {\it 모든 페이지\/} 바탕에 깐다.
-프로그램의 뼈대는 다음과 같다.
+@ The program takes the height and width of the frame, $N_h$ and $N_w$, from
+the command line. It builds a rectangle of any size, as long as each side is at
+least $13$ and leaves remainder $1$ when divided by $6$. The default size is
+$103\times73$ (A4 proportions), and this document is itself an example of its
+use: the frame it builds is laid at once as the background of {\it every page}
+of this document. Here is the outline of the program.
 
 @c
 package main
@@ -113,40 +129,44 @@ import (
 	"strconv"
 )
 
-@<타입 정의와 변수 선언@>
-@<보조 루틴들@>
+@<Type definitions and variable declarations@>
+@<Helper routines@>
 
 func main() {
-	@<명령행에서 액자 크기를 정한다@>
-	@<출력 파일을 연다@>
+	@<Get the frame size from the command line@>
+	@<Open the output file@>
 	const u = 6.0
 	es, asg := ringTour(Nh, Nw)
-	@<지은 것이 하나의 닫힌 투어인지 확인한다@>
-	@<매크로를 정의한다@>
-	@<출력 파일을 닫는다@>
+	@<Check that the result is a single closed tour@>
+	@<Define the macro@>
+	@<Close the output file@>
 }
 
-@* 커누스의 마디와 모서리 매듭. 기본 자료형부터 정의하자. 칸은 $(r,c)$로 적고,
-이음(간선)은 두 칸의 쌍으로 적는다.
-@<타입...@>=
+@* Knuth's modules and corner knots. Let's start with the basic data types. A
+cell is written $(r,c)$, and an edge is a pair of cells.
+@<Type...@>=
 type cell = [2]int
 type edge = [2]cell
 
-@ 이제 정의하게 될 두 이음들은 모두 \pdfURL{\.{KTf.jpg}}%
-{https://cs.stanford.edu/\TILDE/knuth/KTf.jpg}에서 읽어 낸 커누스의 실제
-이음들이다. 첫번째 이음 |knuthMod|는 곧은 변의 주기 6 마디(열여덟 이음)로,
-위쪽 변의 띠 좌표(행 $0,1,2$)로 적었다. 열이 $6$을 넘는 이음은 다음 마디로 이어진다.
-아래 그림은 이 표를 여섯 칸씩 옮겨 세 벌 이어 깐 것인데, 가운데 빨간 한 벌이 표에 적힌
-바로 그 열여덟 이음이다. 별이 촘촘히 맞물린 무늬가 마디 하나에서 나온다. 이 그림은
-같은 디렉토리에 있는 \.{frame.mp}가 그린다---액자와 달리 마디의 좌표는 크기에 따라
-달라지지 않는 상수라 프로그램이 지을 까닭이 없어 손으로 옮겨 두었다.
-격자와 점은 이 재료가 폭 3칸 테두리의 어디에 앉는지를 보이려는 것이고, 이음이 닿지 않은
-칸에도 점이 있는데 그 칸의 이음은 이웃 마디에서 온다.
+@ Both sets of edges about to be defined are Knuth's actual edges, read off
+\pdfURL{\.{KTf.jpg}}%
+{https://cs.stanford.edu/\TILDE/knuth/KTf.jpg}. The first, |knuthMod|, is the
+module of period 6 for straight sides (eighteen edges), written in the strip
+coordinates of the top side (rows $0,1,2$). Edges whose column exceeds $6$
+continue into the next module. The figure below lays three copies of this table
+end to end, six cells apart; the red copy in the middle is exactly the eighteen
+edges in the table. The tightly interlocked stars all come from a single module.
+The figure is drawn by \.{frame.mp} in the same directory---unlike the frame,
+the coordinates of the module are constants that don't depend on the size, so
+there is no reason for the program to build them, and I copied them by hand.
+The grid and dots show where this material sits in a border three cells wide.
+Some cells have a dot but no edge; their edges come from the neighboring
+modules.
 $$
 \saveimageresource width 12cm {frame-3.pdf}\useimageresource\lastsavedimageresourceindex
 $$
 
-@<타입...@>=
+@<Type...@>=
 var knuthMod = []edge{
 	{{0, 0}, {1, 2}}, {{1, 0}, {2, 2}}, {{0, 1}, {1, 3}}, {{1, 1}, {0, 3}},
 	{{2, 1}, {1, 3}}, {{2, 1}, {0, 2}}, {{0, 2}, {2, 3}}, {{1, 2}, {2, 4}},
@@ -155,62 +175,76 @@ var knuthMod = []edge{
 	{{1, 5}, {0, 7}}, {{2, 5}, {0, 6}},
 }
 
-@ 왜 하필 열여덟인가? 출발점과 도착점이 같은 닫힌 투어에서는 모든 칸의 차수가 $2$이므로
-차수의 합이 $2V$이면서 $2E$다. 곧 {\it 이음 수와 칸 수가 같다\/}. 마디는 곧은 변을 따라
-여섯 칸 주기로 되풀이되니 한 주기가 품는 칸은 $6\times3=18$이고, 무한히 뻗은 띠에서도
-$E=V$는 주기마다 성립하므로 한 마디의 이음도 열여덟이다. |knuthMod|의 항목이 열여덟인
-것은 우연이 아니라 $6\times3$의 결과다. 같은 셈으로 폭 3칸 테두리 전체의 이음 수도 칸 수와
-같은 $6(N_h+N_w)-4\times9$이다.
+@ Why eighteen, of all numbers? In a closed tour, which ends where it starts,
+every cell has degree~$2$, so the sum of the degrees is $2V$ and also $2E$. That
+is, {\it there are as many edges as cells}. The module repeats along a straight
+side with period six, so one period holds $6\times3=18$ cells; even on an
+infinitely long strip $E=V$ holds period by period, so one module has eighteen
+edges too. That |knuthMod| has eighteen entries is no accident but a
+consequence of $6\times3$. By the same count, the number of edges in the whole
+border three cells wide equals its number of cells, $6(N_h+N_w)-4\times9$.
 
-@ 나중에야 알게 된 사실인데, 첫번째 이음 |knuthMod|가 어디서 온 것인지 커누스가 이미 밝혀 두었다.
-맨 앞에 옮긴 글에서 그는 액자가 ``{\it 4층 프리즈에 쓰인 마디\/}''를 끼워 넣어 자란다고 했는데,
-바로 그 4층 프리즈의 모티프를 전시장 안내글의 {\it 다른 층\/} 대목---{\sl Level 3:
-Long and skinny tours\/}---에서 이렇게 적어 두었다:
+@ I learned only later that Knuth had already revealed where the first set of
+edges, |knuthMod|, comes from. In the passage quoted at the start he says the
+frames grow by inserting ``{\sl the modules that were used in the frieze on
+level~4}''---and he wrote down the motif of that very frieze in the gallery
+notes for {\it another level}, {\sl Level 3: Long and skinny tours}:
 \smallskip
 {\narrower\narrower\noindent\sl
-4층에서 모티프 {\rm`\.{011-223-110-212-131-222}'}를 $2n$벌 이어 붙이면
-$3\times(12n+14)$ 고리가 된다는 것을 확인할 수 있다.
+Even more miraculous are the friezes that appear above the elevator doors on
+levels 4 and 8. One can verify that, on level 4, $2n$ copies of the motif
+{\rm`\.{011-223-110-212-131-222}'} will give a $3\times(12n+14)$ cycle.
 \smallskip}
 \noindent
-묶음이 여섯이니 $3\times6$ 블록, 곧 칸 열여덟이다. 앞서 본 $E=V$로 한 주기의 이음 수가
-곧 칸 수이니, 우리가 그림에서 읽어 낸 이음 {\it 열여덟\/}과 맞아떨어진다.
-$2n$개를 이어 $12n+14$가 되는 것도 여섯 칸짜리 모티프와 앞뒤가 맞는다.
+Six groups make a $3\times6$ block, that is, eighteen cells. By $E=V$ above, the
+number of edges in one period equals the number of cells, which agrees with the
+{\it eighteen} edges we read off the picture. That $2n$ copies give $12n+14$
+also fits a motif six cells long.
 
-표기법은 그의 책 {\sl Selected Papers on Fun and Games\/} 42장 {\sl Long and
-Skinny Knight's Tours\/}에 있다. 책장에서 그 책을 꺼내어 42번째 장을 읽으니 규칙이
-또렷했다. 여섯 묶음을 그 규칙대로 풀어 이음으로 펴 보면 아래 표와 한 이음도 어긋나지 않는다.
-그러니 이제 |knuthMod|는 그림만이 아니라 {\it 그가 손수 적은 문자열\/}에도 기댄다.
-전시장을 설명해 놓은 커누스의 글을 자세히 읽었다면, 그리고 그에 따라 이 책을 진작에 찾아봤다면,
-그림에서 이음을 하나하나 옮겨 적는 수고는 덜 수 있었을 것이다. 덧붙이자면 8층에도 프리즈가 따로 있고(모티프
-`\.{133-122-011-023-131-110-231-223-001-101}', $3\times(10n+20)$ 고리)
-그것은 엘리베이터 {\it 문 위\/}에 있으니, {\it 왼쪽 벽\/}의 겹친 액자와 헷갈리지 말 일이다.
+The notation is explained in Chapter 42, {\sl Long and Skinny Knight's Tours},
+of his book {\sl Selected Papers on Fun and Games}. When I took the book down
+from the shelf and read Chapter 42, the rules were clear. Decoding the six groups
+by those rules into edges gives the table below without a single mismatch. So
+|knuthMod| now rests not only on the picture but also on {\it a string he wrote
+down himself}. Had I read Knuth's notes on the gallery carefully, and looked up
+the book right away, I could have spared myself the trouble of copying the edges
+one by one from the picture. Incidentally, level~8 has a frieze of its own
+(motif `\.{133-122-011-023-131-110-231-223-001-101}', $3\times(10n+20)$ cycles),
+but it is {\it above the elevator doors}; don't confuse it with the nested
+frames on the {\it left wall}.
 
-@ 이제 두번째 이음들을 살펴보자.
-그 이음들은 바로 |knuthCorners|로써 모서리를 도는 매듭 넷(저마다 서른 이음)이다.
-두 변의 마디를 모서리에서 이어 주며, 모서리 칸을 원점으로 한 좌표로 적었다. 커누스의
-$55\times55$ 투어에서 마디를 걷어 낸 나머지를 네 모서리별로 갈라 얻은 것인데,
-$31\times31$에서 얻은 것과 글자 하나 다르지 않았다---즉, 크기와 무관한 그의 재료다.
-@<타입...@>=
+@ Now let's look at the second set of edges. They are |knuthCorners|, the four
+knots (thirty edges each) that turn the corners. They join the modules of two
+sides at a corner, and are written in coordinates with the corner cell as
+origin. I got them by removing the modules from Knuth's $55\times55$ tour and
+dividing the remainder among the four corners, and they did not differ by a
+single character from those taken from $31\times31$---that is, they are his
+materials, independent of the size.
+@<Type...@>=
 var knuthCorners = [4][]edge{
-	@<0번 모서리 매듭@>
-	@<1,2번 모서리 매듭@>
-	@<1,2번 모서리 매듭@>
-	@<3번 모서리 매듭@>
+	@<Corner knot 0@>
+	@<Corner knots 1 and 2@>
+	@<Corner knots 1 and 2@>
+	@<Corner knot 3@>
 }
 
-@ 네 귀퉁이 가운데 $0$번 모서리 매듭이 기본꼴이다. $1$번과 $2$번은 서로 같고 기본꼴과 이음
-다섯이 다르며, $3$번은 이음 둘이 다르다. 그러니까 실제로는 {\it 세 종류\/}다. 바로 이 어긋남이
-네 고리를 하나로 꿰는 건너뜀이라, 매듭을 제자리에 놓기만 하면 2-opt가 필요 없다.
+@ Of the four corners, knot $0$ is the basic form. Knots $1$ and $2$ are the
+same as each other and differ from the basic form in five edges, and knot $3$
+differs in two. So there are really {\it three kinds}. This very difference is
+the jump that threads four cycles into one, so once the knots are in their
+places, there is no need for 2-opt.
 
-서른 이음을 눈으로 맞대어 보기는 성가시니, 기본꼴은 그대로 두고 뒤따르는 세 절에서
-{\it 기본꼴과 다른 이음만\/} 빨갛게 찍어 두었다. 그러니 빨간 것만 눈으로 걷어 내면
-어느 매듭이든 기본꼴로 돌아온다. 곁들인 그림도 같은 규칙이라, \.{frame.mp}는 세 매듭이
-함께 지니는 스물다섯을 한 번만 적고 갈리는 자리만 따로 둔다. 두 팔이 기역({\it ㄱ})자로 꺾여
-두 변의 마디를 이어 주는 모양이 보인다. 기본꼴은 이렇게 생겼다.
+Comparing thirty edges by eye is tedious, so the basic form is left as is, and
+in the following three sections {\it only the edges that differ from the basic
+form} are printed in red. So if you mentally take away just the red ones, any
+knot is back to the basic form. The figures follow the same rule: \.{frame.mp}
+writes the twenty-five edges the three knots share only once, and keeps apart
+only the places where they differ. You can see the two arms bending in an L
+shape to join the modules of two sides. The basic form looks like this.
 $$
 \saveimageresource height 5cm {frame-4.pdf}\useimageresource\lastsavedimageresourceindex
 $$
-@<0번 모서리 매듭@>=
+@<Corner knot 0@>=
 {
 	{{0, 0}, {1, 2}}, {{0, 0}, {2, 1}}, {{0, 1}, {1, 3}}, {{0, 1}, {2, 2}},
 	{{0, 2}, {1, 0}}, {{0, 2}, {1, 4}}, {{0, 3}, {2, 2}}, {{0, 3}, {2, 4}},
@@ -222,12 +256,12 @@ $$
 	{{5, 1}, {7, 0}}, {{5, 2}, {7, 1}},
 },
 
-@ 1, 2번 모서리 매듭은 0번 기본꼴에서 이음 다섯이 다르다. 빨간 다섯이 그것이고, 나머지 스물다섯은
-기본꼴 그대로다.
+@ Corner knots 1 and 2 differ from the basic form, knot 0, in five edges. The
+five red ones are those; the other twenty-five are just as in the basic form.
 $$
 \saveimageresource height 5cm {frame-5.pdf}\useimageresource\lastsavedimageresourceindex
 $$
-@<1,2번 모서리 매듭@>=
+@<Corner knots 1 and 2@>=
 {
 	{{0, 0}, {1, 2}}, {{0, 0}, {2, 1}}, {{0, 1}, {1, 3}}, @t\redon@>{{0, 1}, {2, 0}}@t\redoff@>,
 	{{0, 2}, {1, 0}}, {{0, 2}, {1, 4}}, @t\redon@>{{0, 3}, {1, 1}}@t\redoff@>, {{0, 3}, {2, 4}},
@@ -239,13 +273,14 @@ $$
 	{{5, 1}, {7, 0}}, {{5, 2}, {7, 1}},
 },
 
-@ 3번 모서리 매듭은 기본꼴에서 이음 {\it 둘\/}만 다르다. 그 둘도 $1$번이 바꾼 다섯 가운데
-둘이니, 세 매듭이 손대는 자리는 모두 같은 구석이다. 앞 그림의 빨간 자리와 견주어 보면
-빨강이 두 곳으로 줄었을 뿐 같은 언저리임이 보인다.
+@ Corner knot 3 differs from the basic form in only {\it two} edges. Those two
+are also among the five that knot~$1$ changes, so all three knots touch the
+same nook. Comparing with the red places in the previous figure, you can see
+that the red has merely shrunk to two places in the same neighborhood.
 $$
 \saveimageresource height 5cm {frame-6.pdf}\useimageresource\lastsavedimageresourceindex
 $$
-@<3번 모서리 매듭@>=
+@<Corner knot 3@>=
 {
 	{{0, 0}, {1, 2}}, {{0, 0}, {2, 1}}, {{0, 1}, {1, 3}}, {{0, 1}, {2, 2}},
 	{{0, 2}, {1, 0}}, {{0, 2}, {1, 4}}, @t\redon@>{{0, 3}, {1, 1}}@t\redoff@>, {{0, 3}, {2, 4}},
@@ -257,25 +292,29 @@ $$
 	{{5, 1}, {7, 0}}, {{5, 2}, {7, 1}},
 },
 
-@ 그럼 매듭은 왜 {\it 서른\/}인가? 이쪽은 세어서 얻은 값이 아니라 나머지가 맞아떨어지도록
-{\it 강제되는\/} 값이다. $N_h=6p+1$, $N_w=6q+1$이라 하자. |layout|은 마디를 오프셋
-$5,11,\ldots$로 깔되 $L-13$에서 멈추므로, 길이 $L=6k+1$인 변이 받는 마디는
-$5+6j\le6k-12$를 푼 $k-2$개다. 네 변을 합하면 $2(p+q)-8$개. 매듭 하나의 이음 수를
-$C$라 하면 $$18\bigl(2(p+q)-8\bigr)+4C=6(N_h+N_w)-36=36(p+q)-24$$
-이고, 좌변을 펴면 $36(p+q)-144+4C$이니 $4C=120$, 곧 $C=30$이다.
+@ Then why does a knot have {\it thirty} edges? This number is not obtained by
+counting; it is {\it forced} by making the remainders come out right. Let
+$N_h=6p+1$ and $N_w=6q+1$. |layout| lays modules at offsets $5,11,\ldots$ and
+stops at $L-13$, so a side of length $L=6k+1$ receives the $k-2$ modules that
+solve $5+6j\le6k-12$. Over the four sides that makes $2(p+q)-8$. If one knot
+has $C$ edges, then $$18\bigl(2(p+q)-8\bigr)+4C=6(N_h+N_w)-36=36(p+q)-24,$$
+and expanding the left side gives $36(p+q)-144+4C$, so $4C=120$, that is,
+$C=30$.
 
-$p$와 $q$가 깨끗이 지워진다는 것이 요점이다. 서른은 액자 크기와 {\it 무관한\/} 상수다.
-그의 매듭을 $31\times31$에서 읽든 $55\times55$에서 읽든 글자 하나 다르지 않았던 까닭이,
-그리고 매듭 표 하나로 모든 크기를 짓는 까닭이 여기 있다.
+The point is that $p$ and $q$ cancel out cleanly. Thirty is a constant {\it
+independent} of the size of the frame. That is why his knots did not differ by a
+single character whether read from $31\times31$ or from $55\times55$, and why a
+single table of knots builds every size.
 
-@ 미덥지 않으면 마디 몫과 매듭 몫을 따로 세어 보면 된다.
+@ If you are not convinced, count the share of the modules and the share of the
+knots separately.
 $$
 \vbox{\offinterlineskip
 \hrule
 \halign{&\vrule#&
 	\strut\quad\hfil#\hfil\quad\cr
 height2pt&\omit&&\omit&&\omit&&\omit&&\omit&&\omit&\cr
-&크기&&마디&&마디 이음&&매듭 이음&&합&&$6(N_h+N_w)-36$&\cr
+&size&&modules&&module edges&&knot edges&&total&&$6(N_h+N_w)-36$&\cr
 height2pt&\omit&&\omit&&\omit&&\omit&&\omit&&\omit&\cr
 \noalign{\hrule}
 height2pt&\omit&&\omit&&\omit&&\omit&&\omit&&\omit&\cr
@@ -287,42 +326,51 @@ height2pt&\omit&&\omit&&\omit&&\omit&&\omit&&\omit&\cr
 height2pt&\omit&&\omit&&\omit&&\omit&&\omit&&\omit&\cr}
 \hrule}
 $$
-마디와 매듭이 겹치는 이음은 하나도 없고, |isBorder|에 걸려 버려지는 이음도
-하나도 없다. 두 재료가 딱 맞물려 테두리를 빈틈없이 덮는다는 뜻이다.
+No edge is shared by a module and a knot, and no edge is thrown away by
+|isBorder|. That means the two materials mesh exactly and cover the border with
+no gaps.
 
-맨 아랫줄이 특히 예쁘다---$13\times13$은 마디가 {\it 아예 없고\/} 매듭 넷이 전부다
-($4\times30=120$). 각 변이 $13$ 이상이어야 하는 까닭이 이것이니, $13$은 매듭 넷이 서로
-밀치지 않고 겨우 들어맞는 가장 작은 크기다.
+The bottom line is especially pretty---$13\times13$ has {\it no modules at
+all}, only the four knots ($4\times30=120$). That is why each side must be at
+least $13$: $13$ is the smallest size at which the four knots just fit without
+crowding each other.
 
-``겨우 들어맞는다''는 말은 칸으로 재어 볼 수 있다. 매듭 하나가 차지하는 자리는 표에서
-바로 읽힌다---행이 $0$부터 $7$까지 여덟 줄, 열이 $0$부터 $6$까지 일곱 칸이다. 그러니 길이
-$N$인 한 변에는 한 매듭의 가로팔이 $0\ldots6$열을, 이웃 매듭의 세로팔이
-$N-8\ldots N-1$열을 차지한다.
+``Just fit'' can be measured in cells. The room one knot takes up can be read
+straight off the table---eight rows, from $0$ to $7$, and seven columns, from
+$0$ to $6$. So on a side of length $N$, the horizontal arm of one knot takes
+columns $0\ldots6$, and the vertical arm of the neighboring knot takes columns
+$N-8\ldots N-1$.
 
-$N=31$이면 둘 사이가 넉넉히 벌어져 그 틈을 마디가 메운다. $N=13$이면 $N-8=5$이라
-$5,6$ 두 열에서 맞닿는데, 이 겹침은 성하다---두 매듭이 서로 맞물리는 자리일 뿐 칸의 차수를
-넘기지 않는다. 그런데 $N=7$이면 뒤엣것이 $-1$열에서 시작해야 하니 판 밖이다. 그렇게 매듭이
-포개지면 칸마다 이음이 둘을 넘어 버리고, 남아도는 것 가운데 무엇을 덜어 낼지는 이 구성법이
-말해 주지 않는다. $13$이 하한인 까닭은 산술에만 있는 것이 아니라 기하에도 있는 셈이다.
+With $N=31$ there is plenty of room between them, and modules fill the gap.
+With $N=13$ we have $N-8=5$, so they meet in the two columns $5,6$, but this
+overlap is sound---it is just where the two knots interlock, and no cell's
+degree is exceeded. With $N=7$, however, the latter would have to start at
+column $-1$, off the board. Knots overlaid like that give cells more than two
+edges, and this construction doesn't say which of the extras to remove. So the
+reason $13$ is the lower limit lies not only in arithmetic but also in
+geometry.
 
-@* 액자 투어를 짓는다. 지금까지 만든 액자의 기본 이음들과 매듭들을 이용해서 액자를
-만들어 보자. 기본 재료들을 잘 조합하고 배치하는 일은 신경 쓸 것이 많다. 한 바탕 전투를 대비해서
-필요한 자료형과 각종 보조 루틴들을 미리 만들어 놓자.
-|knuthAsg|는 모서리를 도는 차례대로 $0,1,2,3$번 매듭으로 커누스가 쓴 배치다.
-@<타입...@>=
+@* Building the frame tour. Let's build a frame from the basic edges and knots
+we have so far. Combining and arranging the basic materials well takes a lot of
+care. To prepare for the battle ahead, let's make the data types and helper
+routines we will need. |knuthAsg| is the arrangement Knuth used: knots
+$0,1,2,3$ in order around the corners.
+@<Type...@>=
 var knuthAsg = [4]int{0, 1, 2, 3}
 
-@ 함수|isBorder|는 주어진 칸(|cl|)이 폭이 3칸인 테두리에 속하는지를 가린다. 판 밖이거나
-테두리가 아닌 칸으로 가는 이음은 받지 않는다.
-@<보조...@>=
+@ The function |isBorder| tells whether a given cell (|cl|) belongs to the
+border three cells wide. Edges leading off the board or to cells that are not
+on the border are not accepted.
+@<Helper...@>=
 func isBorder(cl cell, Nh, Nw int) bool {
 	r, c := cl[0], cl[1]
 	return r >= 0 && r < Nh && c >= 0 && c < Nw &&
 		(r < 3 || r > Nh-4 || c < 3 || c > Nw-4)
 }
 
-@ 함수 |canon|은 이음을 한 방향으로 정규화해 중복을 없앤다.
-@<보조...@>=
+@ The function |canon| normalizes an edge to one direction, to avoid
+duplicates.
+@<Helper...@>=
 func canon(a, b cell) edge {
 	if a[0] > b[0] || (a[0] == b[0] && a[1] > b[1]) {
 		return edge{b, a}
@@ -330,70 +378,83 @@ func canon(a, b cell) edge {
 	return edge{a, b}
 }
 
-@ 이제 배치 하나를 실제로 까는 |layout|이다. 여기서 알아 둘 것이 하나 있다. 앞서 적어 둔
-마디와 매듭은 {\it 위쪽 변의 띠 좌표\/} 한 벌뿐이다---행 $0,1,2$가 테두리 세 줄이고 열은
-오른쪽으로 간다. 나머지 세 변에 쓸 표는 없다. 그것을 네 변에 돌려 앉히는 것이 |xf|의
-할 일이다.
-@<보조...@>=
+@ Now comes |layout|, which actually lays out one arrangement. There is one
+thing to know here. The modules and knots written down earlier come in just one
+version, in {\it the strip coordinates of the top side}---rows $0,1,2$ are the
+three lines of the border, and columns go to the right. There are no tables for
+the other three sides. Turning them onto the four sides is the job of |xf|.
+@<Helper...@>=
 func layout(Nh, Nw int, asg [4]int) map[edge]bool {
 	es := map[edge]bool{}
-	@<네 변으로 옮기는 변환을 짓는다@>
-	@<이음을 받아 담는 |put|을 짓는다@>
-	@<네 변에 마디를, 네 모서리에 매듭을 깐다@>
+	@<Build the transforms onto the four sides@>
+	@<Build |put|, which collects edges@>
+	@<Lay modules on the four sides and knots in the four corners@>
 	return es
 }
 
-@ 띠 좌표 $(r,c)$를 이렇게 읽자---$c$는 {\it 변을 따라 나아간 거리\/}, $r$은 {\it 테두리
-바깥에서 안쪽으로 파고든 깊이\/}. 그러면 아래 네 줄이 모두 같은 말을 하고 있음이 보인다.
-$c$가 가는 쪽만 $90^\circ$씩 돌아갈 뿐이다. 미덥지 않으면 $31\times31$에서 띠 좌표
-$(0,1)$을 넣어 보라. 차례로 $(0,1)\cdot(1,30)\cdot(30,29)\cdot(29,0)$이 나오니,
-네 변을 시계 방향으로 도는 것이다.
-@<네 변으로 옮기는 변환을 짓는다@>=
+@ Read strip coordinates $(r,c)$ like this---$c$ is {\it the distance traveled
+along the side}, and $r$ is {\it the depth from the outside of the border
+inward}. Then you can see that the four lines below all say the same thing.
+Only the direction in which $c$ goes turns by $90^\circ$ each time. If you are
+not convinced, put strip coordinates $(0,1)$ into $31\times31$. Out come
+$(0,1)\cdot(1,30)\cdot(30,29)\cdot(29,0)$ in turn, going clockwise around the
+four sides.
+@<Build the transforms onto the four sides@>=
 xf := []func(r, c int) cell{
-	func(r, c int) cell { return cell{r, c} }, // 위: |c|가 오른쪽으로, |r|은 위에서 안쪽으로
-	func(r, c int) cell { return cell{c, Nw - 1 - r} }, // 오른: |c|가 아래로, |r|은 오른쪽에서 안쪽으로
-	func(r, c int) cell { return cell{Nh - 1 - r, Nw - 1 - c} }, // 아래: |c|가 왼쪽으로, |r|은 아래에서 안쪽으로
-	func(r, c int) cell { return cell{Nh - 1 - c, r} }, // 왼: |c|가 위로, |r|은 왼에서 안쪽으로
+	func(r, c int) cell { return cell{r, c} }, // top: |c| goes right, |r| inward from the top
+	func(r, c int) cell { return cell{c, Nw - 1 - r} }, // right: |c| goes down, |r| inward from the right
+	func(r, c int) cell { return cell{Nh - 1 - r, Nw - 1 - c} }, // bottom: |c| goes left, |r| inward from the bottom
+	func(r, c int) cell { return cell{Nh - 1 - c, r} }, // left: |c| goes up, |r| inward from the left
 }
 length := []int{Nw, Nh, Nw, Nh}
 
-@ |length|가 $N_w,N_h,N_w,N_h$로 엇갈리는 것도 같은 까닭이다. $c$가 변을 따라 가는
-거리이니 $c$가 갈 수 있는 데까지가 곧 그 변의 길이인데, 위$\cdot$아래 변은 가로로
-누웠으니 $N_w$이고 오른쪽$\cdot$왼쪽 변은 세로로 섰으니 $N_h$다. |xf|의 둘째 줄이
-결과의 {\it 행\/}을 $c$로 삼는 것을 보면 거기서는 $c<N_h$여야 함이 바로 드러난다.
+@ |length| alternates $N_w,N_h,N_w,N_h$ for the same reason. $c$ is the distance
+along the side, so as far as $c$ can go is the length of that side; the top and
+bottom sides lie horizontally, so it is $N_w$, and the right and left sides
+stand vertically, so it is $N_h$. The second line of |xf| takes $c$ as the {\it
+row} of the result, which shows at once that there $c<N_h$ must hold.
 
-@ 이음을 담는 |put|은 두 끝이 모두 테두리 칸일 때만 받는다. 그런데 실은 이 체에 걸리는
-이음이 하나도 없다. 세어 보고 안 것이 아니라 표를 들여다보면 그냥 나온다---마디 칸은 행이
-많아야 $2$이니 $r<3$이 언제나 참이고, 네 매듭 모두 행이 $3$ 이상인 칸은 열이 많아야
-$2$이니 이번에는 $c<3$이 언제나 참이다. 크기가 얼마든 상관이 없다. 재료가 애초에
-빈틈없이 맞물리게 짜여 있어서, |isBorder|는 걸러 내는 체라기보다 어긋나면 알아채려고
-세워 둔 안전장치다.
-@<이음을 받아 담는 |put|을 짓는다@>=
+@ |put|, which collects the edges, accepts an edge only if both its ends are
+border cells. In fact, though, no edge is ever caught by this sieve. That is not
+something I found by counting; it simply follows from looking at the
+tables---module cells have row at most $2$, so $r<3$ always holds, and in all
+four knots the cells with row $3$ or more have column at most $2$, so this time
+$c<3$ always holds. The size doesn't matter. The materials were made from the
+start to mesh without gaps, so |isBorder| is less a sieve than a safety device,
+there to notice if something goes wrong.
+@<Build |put|, which collects edges@>=
 put := func(a, b cell) {
 	if isBorder(a, Nh, Nw) && isBorder(b, Nh, Nw) {
 		es[canon(a, b)] = true
 	}
 }
 
-@ 남은 것은 마디를 어디에 깔지다. 재료가 띠에서 차지하는 자리부터 재어 두자.
-{\it 마디\/}는 행 $0\ldots2$, 열 $0\ldots7$을 쓴다---주기가 $6$이라 제 몫은 열
-$0\ldots5$이고, $6\cdot7$열로 삐져나온 이음은 다음 마디 자리에서 만난다. {\it 매듭\/}은
-행 $0\ldots7$, 열 $0\ldots6$인 기역자라, 가로팔이 이 변에 눕고 세로팔은 이웃 변으로
-넘어간다.
-그래서 길이 $L$인 한 변은 {\it 두 칸씩 맞물린 사슬\/}이 된다. $L=31$이면 이렇다---위층은
-재료가 저마다 덮는 열을 막대로 늘어놓은 것이고, 아래층은 바로 그 자리에 놓이는 실제
-이음이다. 두 층은 축척이 같으니 막대와 이음이 열 단위로 그대로 포개진다.
+@ What remains is where to lay the modules. First let's measure where the
+materials sit in the strip. A {\it module} uses rows $0\ldots2$ and columns
+$0\ldots7$---the period is $6$, so its own share is columns $0\ldots5$, and the
+edges sticking out into columns $6$ and $7$ meet up in the place of the next
+module. A {\it knot} is an L shape with rows $0\ldots7$ and columns $0\ldots6$;
+its horizontal arm lies on this side and its vertical arm goes over to the
+neighboring side.
+So a side of length $L$ becomes {\it a chain of pieces overlapping by two
+cells}. For $L=31$ it looks like this---the upper tier lays out as bars the
+columns each piece covers, and the lower tier shows the actual edges placed
+right there. The two tiers have the same scale, so bars and edges line up column
+for column.
 $$\saveimageresource {frame-7.pdf}\useimageresource\lastsavedimageresourceindex$$
-겹치는 폭이 어디서나 꼭 두 열이다. |off|가 $5$에서 시작하는 것은 매듭 가로팔
-($0\ldots6$)의 끝 두 칸에 물리기 때문이고, $6$씩 나아가는 것은 무늬의 주기이며,
-|off <= length[i]-13|은 반대쪽 매듭에게 제 자리를 남겨 두라는 뜻이다. 그러니
-$L=6k+1$인 변에는 마디가 $k-2$개 깔린다---$31$이면 셋이고 $13$이면 하나도 없다.
+The overlap is exactly two columns wide everywhere. |off| starts at $5$ because
+it locks onto the last two cells of the knot's horizontal arm ($0\ldots6$); it
+advances by $6$ because that is the period of the pattern; and
+|off <= length[i]-13| means: leave room for the knot at the other end. So a side
+with $L=6k+1$ gets $k-2$ modules---three for $31$, and none for $13$.
 
-아래층은 시늉이 아니라 진짜다. $31\times31$ 액자를 실제로 지어 그 자리를 오려 낸 것과
-이음 하나까지 같다($117$개). 두 팔이 아래로 뻗은 것은 매듭의 나머지 반쪽이 이웃 변의
-몫이기 때문이고, 거꾸로 오른팔 끝의 이음 셋은 그 이웃 변의 첫 마디가 이리로 걸쳐 든
-것이다. 모서리에서 두 변이 서로의 살림에 손을 얹고 있는 셈이다.
-@<네 변에 마디를, 네 모서리에 매듭을 깐다@>=
+The lower tier is not a mock-up but the real thing. It agrees, edge for edge
+($117$ of them), with that spot cut out of an actual $31\times31$ frame. The two
+arms reach downward because the other half of each knot belongs to the
+neighboring side; conversely, the three edges at the end of the right arm are
+the first module of that neighboring side reaching in here. At the corners, the
+two sides each lend a hand to the other's household.
+@<Lay modules on the four sides and knots in the four corners@>=
 for i, f := range xf {
 	for off := 5; off <= length[i]-13; off += 6 {
 		for _, e := range knuthMod {
@@ -405,10 +466,11 @@ for i, f := range xf {
 	}
 }
 
-@ 함수 |loopID|는 각 칸에 그 칸이 속한 고리 번호를 매기고 고리 수를 돌려준다. 고리를 따라
-걸으며 번호를 칠하면 되는데, 그러려면 모든 칸이 차수가 $2$여야 한다. 아니면 걸음이
-막히므로 고리 수를 $-1$로 알린다.
-@<보조...@>=
+@ The function |loopID| numbers each cell with the cycle it belongs to and
+returns the number of cycles. It is enough to walk along each cycle, painting
+numbers as we go, but for that every cell must have degree~$2$. Otherwise the
+walk gets stuck, so the number of cycles is reported as $-1$.
+@<Helper...@>=
 func loopID(es map[edge]bool) (map[cell]int, int) {
 	adj := map[cell][]cell{}
 	for e := range es {
@@ -442,10 +504,11 @@ func loopID(es map[edge]bool) (map[cell]int, int) {
 	return id, n
 }
 
-@ 함수 |oneLoop|은 깔아 놓은 이음 집합이 우리가 바라는 것인지 본다: 테두리의 칸 수만큼
-이음이 있고($6(N_h+N_w)-36$), 모든 칸이 차수가 $2$이며, 고리가 하나뿐인지. 앞의 둘은
-|loopID|가 함께 가려 준다.
-@<보조...@>=
+@ The function |oneLoop| checks whether the set of edges laid out is what we
+want: as many edges as there are cells in the border ($6(N_h+N_w)-36$), every
+cell of degree~$2$, and a single cycle. |loopID| takes care of the last two
+together.
+@<Helper...@>=
 func oneLoop(es map[edge]bool, Nh, Nw int) bool {
 	if len(es) != 6*(Nh+Nw)-36 {
 		return false
@@ -454,10 +517,11 @@ func oneLoop(es map[edge]bool, Nh, Nw int) bool {
 	return nl == 1
 }
 
-@ 함수 |lessE|는 이음을 한 줄로 세워 출력을 재현 가능하게 한다. 함수 |sortEdges|는
-이음을 한 줄로 세워 돌려준다. 맵을 훑는 차례는 Go에서 뒤죽박죽이므로, 정렬해야 같은 입력에
-늘 같은 \.{framedef.mp}가 나온다.
-@<보조...@>=
+@ The function |lessE| puts edges in a line so that the output is reproducible,
+and the function |sortEdges| returns the edges in that line. In Go the order in
+which a map is traversed is jumbled, so the edges must be sorted for the same
+input always to give the same \.{framedef.mp}.
+@<Helper...@>=
 func lessE(x, y edge) bool {
 	if x[0] != y[0] {
 		return x[0][0] < y[0][0] || (x[0][0] == y[0][0] && x[0][1] < y[0][1])
@@ -474,26 +538,28 @@ func sortEdges(es map[edge]bool) []edge {
 	return out
 }
 
-@ 본격적으로 액자를 만들어보자.
-매듭을 어느 모서리에 놓을지를 |asg|라 하자. 네 자리에 각각 넷 중 하나를 놓으니 배치는
-$4^4=256$가지다. 커누스 자신의 배치 $(0,1,2,3)$부터 차례로 깔아 보아,
-{\it 하나의 닫힌 투어\/}가 되는 첫 배치를 쓴다. 커누스의 배치가 그대로 통하는 크기는
-어림잡아 절반이 아니라 {\it 꼭\/} 절반이다. $N_h=6p+1$로 두었을 때 $p$를 $4$로 나눈
-나머지가 $0$이거나 $1$이면 통하고, $2$이거나 $3$이면 통하지 않는다. 뜻밖에도 $N_w$는
-아무 상관이 없다. 나머지 절반에서도 $256$가지 안에 통하는 것이 반드시 있다. 왜 그런지는
-바로 다음다음 절에 적었다.
-@<보조...@>=
+@ Now let's build the frame in earnest. Call the choice of which knot goes in
+which corner |asg|. Each of the four places gets one of four knots, so there
+are $4^4=256$ arrangements. Starting from Knuth's own arrangement $(0,1,2,3)$,
+we lay them out in turn and use the first one that gives {\it a single closed
+tour}. The sizes for which Knuth's arrangement works as is are not roughly half
+but {\it exactly} half. With $N_h=6p+1$, it works when $p$ leaves remainder $0$
+or $1$ on division by $4$, and fails when it leaves $2$ or $3$. Surprisingly,
+$N_w$ has nothing to do with it. For the other half too, there is always one
+among the $256$ that works. Why is written two sections below.
+@<Helper...@>=
 func ringTour(Nh, Nw int) ([]edge, [4]int) {
 	if es := layout(Nh, Nw, knuthAsg); oneLoop(es, Nh, Nw) {
 		return sortEdges(es), knuthAsg
 	}
-	@<나머지 배치를 차례로 깔아 본다@>
-	log.Fatalf("%d×%d 액자를 하나의 닫힌 투어로 짓지 못했다", Nh, Nw)
+	@<Try the other arrangements in turn@>
+	log.Fatalf("could not build a %d×%d frame as a single closed tour", Nh, Nw)
 	return nil, knuthAsg
 }
 
-@ 256가지를 네 자리 $4$진수로 세며 훑는다. 커누스의 배치는 이미 보았으니 건너뛴다.
-@<나머지 배치를 차례로 깔아 본다@>=
+@ The 256 are run through by counting four-digit base-$4$ numbers. Knuth's
+arrangement has been tried already, so it is skipped.
+@<Try the other arrangements in turn@>=
 for k := 0; k < 256; k++ {
 	var asg [4]int
 	for q := range asg {
@@ -507,80 +573,98 @@ for k := 0; k < 256; k++ {
 	}
 }
 
-@ 왜 $4$로 나눈 나머지만 따지면 되는가? 한 변을 통째로 떼어 놓고 보면 답이 나온다.
-마디를 $m$개 이어 깐 변은 양 끝에 두 열씩의 {\it 항구\/}를 두고 그 사이를 이음이
-가로지른다. 이 변이 바깥에 내보이는 것은 딱 하나다---어느 항구 칸과 어느 항구 칸이
-한 줄로 이어지는가 하는 {\it 짝 무늬\/}. 그것을 $P(m)$이라 부르자. 변 안에서 저 혼자
-닫혀 버리는 고리는 하나도 없으니, $P(m)$이 그 변에 대해 알아야 할 전부다.
+@ Why is it enough to look at the remainder mod $4$? The answer comes from
+taking one side apart on its own. A side with $m$ modules laid end to end has
+{\it ports} two columns wide at each end, and edges run across between them.
+This side shows just one thing to the outside---the {\it pairing pattern} that
+tells which port cell is joined to which by a single path. Call it $P(m)$. No
+cycle closes up by itself inside a side, so $P(m)$ is all we need to know about
+that side.
 
-@ 이제 마디를 하나 더 깐다고 하자. 새 마디는 앞서 깔아 둔 것들과 {\it 오른쪽 항구에서만\/}
-만난다. 나이트 행마가 두 열을 넘지 못하는데 조각끼리는 꼭 두 열씩 겹치는 덕이다. 그러니
-$P(m+1)$을 알아내는 데 $P(m)$ 말고는 아무것도 필요하지 않다---$P(m+1)=G(P(m))$인 셈이다.
-$G$가 어떻게 생겼는지는 몰라도 좋다. 중요한 것은 $P$가 {\it 점화식\/}을 따른다는 사실
-하나뿐이다.
+@ Now suppose one more module is laid. The new module meets the ones already
+laid {\it only at the right-hand port}. This is because a knight's move cannot
+span more than two columns, while the pieces overlap by exactly two columns. So
+nothing but $P(m)$ is needed to find $P(m+1)$---in effect, $P(m+1)=G(P(m))$. We
+don't need to know what $G$ looks like. The only thing that matters is that $P$
+obeys a {\it recurrence}.
 
-$m=1$부터 $9$까지 $P$를 실제로 구해 보면 $P(m+4)=P(m)$이다. 점화식을 따르는 수열은 한 번
-제자리로 돌아오면 그 뒤로 영영 되풀이하니, 이것으로 $m\ge1$인 모든 $m$에서 주기가 $4$임이
-정해진다. 길이 $L=6k+1$인 변에는 마디가 $k-2$개 깔리므로(앞서 본 그대로다), $m$의 주기
-$4$가 곧 $p$와 $q$의 주기 $4$다.
+Actually computing $P$ for $m=1$ through $9$ gives $P(m+4)=P(m)$. A sequence
+that obeys a recurrence, once it returns to a previous value, repeats forever
+after, so this settles that the period is $4$ for every $m\ge1$. A side of
+length $L=6k+1$ gets $k-2$ modules (as we saw before), so the period $4$ in $m$
+is the period $4$ in $p$ and $q$.
 
-구멍이 하나 남는다. $m=0$, 곧 변이 $13$칸이라 마디가 하나도 없는 경우다. 그때는 양 끝
-항구가 같은 열에 포개져 $P(0)$이 아예 말이 되지 않는다. 그래도 곤란하지 않다. 한 변이
-$13$이어도 {\it 다른\/} 축의 주기는 멀쩡히 살아 있고, 두 변이 다 $13$인 것은
-$13\times13$ 하나뿐이라 직접 보면 그만이다.
+One hole remains: $m=0$, that is, a side of $13$ cells with no modules at all.
+Then the ports at the two ends fall on the same columns, and $P(0)$ doesn't
+even make sense. But it is no trouble. Even if one side is $13$, the period in
+the {\it other} axis is alive and well, and the only size with both sides $13$
+is $13\times13$, which can simply be checked directly.
 
-그리하여 배치가 통하느냐 마느냐는 오로지 $(p\bmod4,\ q\bmod4)$에 달렸다. 경우가 열여섯
-가지뿐이니 작은 크기 몇 개만 훑으면 모든 크기를 덮는다. $p$와 $q$를 $2$부터 $10$까지
-($81$가지) 훑어 열여섯 가지가 다 나오고 서로 어긋나는 데가 없음을 보았다.
+So whether an arrangement works depends only on $(p\bmod4,\ q\bmod4)$. There
+are only sixteen cases, so running through a few small sizes covers all sizes.
+I ran through $p$ and $q$ from $2$ to $10$ ($81$ sizes) and saw that all sixteen
+cases appear and never contradict one another.
 
-여기서 뜻밖의 선물이 하나 나온다. 열여섯 경우 {\it 전부\/}에서 통하는 배치를 찾아보면
-여덟이 나오는데, 매듭 $1$번과 $2$번이 같은 꼴임을 떠올리면 실은 넷이다.
+An unexpected gift comes out of this. Looking for arrangements that work in {\it
+all} sixteen cases turns up eight, but remembering that knots $1$ and $2$ have
+the same shape, there are really four.
 $$\hbox{\.{0133}\qquad\.{3013}\qquad\.{3301}\qquad\.{1330}}$$
-넷을 나란히 놓고 보면 웃음이 난다. 같은 것을 한 자리씩 돌려 놓았을 뿐이다. 어느 모서리에서
-세기 시작했느냐가 다를 뿐 {\it 배치는 하나\/}다. 커누스의 \.{0123}과 달리 이것은 크기를
-가리지 않는다.
+Seeing the four side by side makes me laugh. They are the same thing rotated
+one place at a time. They differ only in which corner you start counting from;
+{\it it is one arrangement}. Unlike Knuth's \.{0123}, it works for every size.
 
-그러니 |ringTour|의 탐색은 반드시 성공한다. 그 끝에 세워 둔 |log.Fatalf|는 닿을 수 없는
-줄이다. 그래도 지우지 않고 둔다---매듭 표를 잘못 건드리는 날에는 저기에 닿을 테니까.
+So the search in |ringTour| always succeeds. The |log.Fatalf| placed at its end
+is an unreachable line. I leave it in anyway---the day someone mistakenly
+tampers with the table of knots, it will be reached.
 
-@ 여기서 차수가 $2$와 고리 수 사이를 짚어 두자. 어떤 칸의 차수란 거기 붙은 이음의
-개수다. 닫힌 투어에서 나이트는 칸마다 한 번 들어와 한 번 나가므로 모든 칸의 차수가
-정확히 $2$다. 그러니 차수 $2$는 투어의 {\it 필요조건\/}이다.
+@ Let's pin down here the relation between degree~$2$ and the number of
+cycles. The degree of a cell is the number of edges attached to it. In a closed
+tour the knight enters each cell once and leaves once, so every cell has degree
+exactly $2$. So degree~$2$ is a {\it necessary condition} for a tour.
 
-충분조건은 아니다. 모든 칸이 차수 $2$인 이음 집합은 하나의 큰 고리일 수도, 여러 개의
-작은 고리일 수도 있다---그래프 이론에서 2-factor라 부르는 것이다. 이 문서의 서두에서
-말한 네 고리가 바로 그 짝이다. 매듭 하나만 네 모서리에
-돌려 놓고 $103\times73$을 지으면 $1020$칸이 {\it 모두\/} 차수가 $2$인데도 고리는
-넷으로 갈린다. 크기는 $106$, $404$, $404$, $106$---긴 변 둘과 짧은 변 둘이
-저마다 자기 고리다. 나이트가 위쪽 변을 뱅뱅 돌 뿐 오른쪽 변으로 넘어가지 못한다.
-|loopID|가 차수와 고리 수를 {\it 둘 다\/} 보는 까닭이 이것이다.
+It is not sufficient. A set of edges in which every cell has degree~$2$ may be
+one big cycle, or several small ones---what graph theory calls a 2-factor. The
+four cycles mentioned at the start of this document are just such a case. Put a
+single knot rotated into all four corners and build $103\times73$, and although
+{\it all} $1020$ cells have degree~$2$, the edges split into four cycles. Their
+sizes are $106$, $404$, $404$, $106$---the two long sides and the two short
+sides each form a cycle of their own. The knight just goes round and round the
+top side and never crosses over to the right side. That is why |loopID| looks
+at {\it both} the degrees and the number of cycles.
 
-그 네 고리를 하나로 꿰는 데 쓴 것이 2-opt다. 원래 외판원 문제를 푸는 고전적 개선
-수법으로(Croes, 1958), 이름 그대로 이음 {\it 둘\/}을 바꿔치우는 동작이다. 이음
-$a\adj b$와 $c\adj d$를 골라 지우고, 끝점을 엇갈리게 $a\adj c$와 $b\adj d$로
-다시 잇는다.
+What I used to thread those four cycles into one was 2-opt. Originally a
+classic improvement method for the traveling salesman problem (Croes, 1958), it
+is, as the name says, a move that exchanges {\it two} edges. Choose edges
+$a\adj b$ and $c\adj d$, remove them, and reconnect the ends crosswise as
+$a\adj c$ and $b\adj d$.
 $$\saveimageresource {frame-2.pdf}\useimageresource\lastsavedimageresourceindex$$
-같은 고리에서 두 이음을 고르면 고리는 끊어지지 않고 가운데 구간이 뒤집힐
-뿐이다---외판원의 길을 줄일 때 쓰는 용법이 그것이다. 그런데 {\it 서로 다른\/} 두 고리에서
-고르면 그림처럼 둘이 하나로 합쳐진다. 옛 코드가 쓴 것이 이쪽이고, 합칠 때마다 고리가
-하나씩 주니 넷을 하나로 만들자면 세 번 해야 했다.
+If the two edges are chosen from the same cycle, the cycle doesn't break; the
+stretch in between is just reversed---that is how it is used to shorten a
+salesman's route. But if they are chosen from {\it two different} cycles, the
+two merge into one, as in the figure. That is what the old code used; each merge
+reduces the number of cycles by one, so turning four into one took three moves.
 
-외판원 문제와 다른 점이 하나 있다. 거기서는 어느 두 도시든 이을 수 있지만 여기서는
-새로 만드는 $a\adj c$와 $b\adj d$가 {\it 둘 다 진짜 나이트 이동\/}이어야 한다.
-그래서 아무 데서나 되지 않는다. $103\times73$에서 서로 다른 고리를 잇는 2-opt를 죄다
-세어 보면 열두 가지뿐이고, 거기 나오는 칸은 하나도 빠짐없이 모서리에서 여섯 칸 안쪽이다.
+There is one difference from the traveling salesman problem. There any two
+cities can be joined, but here the new $a\adj c$ and $b\adj d$ must {\it both be
+genuine knight's moves}. So it can't be done just anywhere. Counting every
+2-opt move on $103\times73$ that joins different cycles gives only twelve, and
+every cell involved, without exception, lies within six cells of a corner.
 
-생각해 보면 당연하다. 두 고리가 나이트 이동 거리 안으로 다가서는 데가 모서리밖에
-없으니까. 곧은 변 한가운데의 두 고리는 수십 칸씩 떨어져 있어 이을 방법이 아예 없다.
-그러니 2-opt를 쓰는 한 모서리의 이음은 {\it 반드시\/} 바뀌고, 커누스의 그림과는 반드시
-어긋난다. 매듭 넷을 제자리에 놓는 지금 방식이 답인 까닭이 여기 있다.
+Come to think of it, that is natural. The corners are the only places where two
+cycles come within a knight's move of each other. Two cycles in the middle of a
+straight side are dozens of cells apart, with no way to join them at all. So as
+long as 2-opt is used, the edges at the corners {\it must} change, and must
+differ from Knuth's picture. That is why the present method, putting the four
+knots in their places, is the answer.
 
-@ 재료를 한 줄의 수로 줄인 것이 {\it 지문\/}이다(\.{FNV-1a}). 마디와 매듭 넷을 모두 넣어
-찍으므로 이 프로그램이 지닌 재료 전부를 덮는다. 이웃한 \.{frames} 프로그램도 같은 방식으로
-지문을 찍는데, 그쪽의 마디는 커누스가 적어 둔 모티프로 검증한 것이고 매듭은 그의 투어에서
-{\it 스스로 뽑아낸\/} 것이다. 그러니 두 수를 견주면 여기 적어 둔 재료가 그의 그림 그대로
-인지 한눈에 안다.
-@<보조...@>=
+@ The {\it fingerprint} reduces the materials to a single number
+(\.{FNV-1a}). It takes in the module and all four knots, so it covers all the
+materials this program holds. The neighboring program \.{frames} computes a
+fingerprint in the same way, but there the module is checked against the motif
+Knuth wrote down, and the knots are {\it extracted by the program itself} from
+his tours. So comparing the two numbers tells at a glance whether the materials
+written here are exactly those of his picture.
+@<Helper...@>=
 func fingerprint(mod []edge, kn [4][]edge) uint32 {
 	h := uint32(2166136261)
 	for _, es := range append([][]edge{mod}, kn[:]...) {
@@ -595,54 +679,62 @@ func fingerprint(mod []edge, kn [4][]edge) uint32 {
 	return h
 }
 
-@* 매크로 파일을 쓴다. 명령행에서 받은 크기(기본 A4 비율 $103\times73$)로 액자 투어를
-지어 \.{framedef.mp}에 담는다. 그것을 {\it 선 색 $\cdot$ 배경색 $\cdot$ 선 굵기를
-입력으로 받는\/} {\logo METAPOST} 매크로 \.{frame()} 하나로 정의한다. 지은 것이
-하나의 닫힌 투어인지도 확인한다.
+@* Writing the macro file. We build the frame tour at the size given on the
+command line (by default $103\times73$, A4 proportions) and put it in
+\.{framedef.mp}. It is defined as a single {\logo METAPOST} macro \.{frame()}
+that {\it takes the line color, background color and line width as input}. We
+also check that the result is a single closed tour.
 
-프로그램이 내놓는 것은 매크로 정의뿐이다. 그것을 불러 그리는 \.{beginfig}는 손으로 쓴
-\.{frame.mp}에 따로 둔다---이 문서가 싣는 그림 여섯은 죄다 그 한 파일에서 나온다.
-왜 갈라놓는가? 들여올 수 있게 하려면 그래야 한다. 정의와
-\.{beginfig}를 한 파일에 함께 두면 그 파일 맨 끝에 \.{end.}가 와야 하는데, \.{end.}는
-{\logo METAPOST}의 실행을 {\it 그 자리에서\/} 끝낸다. 그래서 다른 문서가 그 파일을
-\.{input}하면 그림이 나온 뒤 실행이 멈춰 버려, 정작 자기 \.{beginfig}는 돌지도 못한다.
-정의만 담은 \.{framedef.mp}에는 \.{end.}가 없으니 이것을 들여오면 그럴 일이 없다---%
-다른 문서가 \.{frame(0.6red, 0.95white, 0.4pt)}처럼 선 색도 배경색도 굵기도 원하는
-대로 액자를 다시 쓸 수 있다. \.{expr} 매개변수는 색 타입을 가리지 않으므로 \.{RGB}
-세 원소든 \.{CMYK} 네 원소든 그대로 넘어간다.
+All the program produces is the macro definition. The \.{beginfig}s that call
+it to draw are kept separately in the handwritten \.{frame.mp}---all the
+figures in this document come from that one file. Why keep them apart? That is
+what it takes to make the definition importable. If the definition and the
+\.{beginfig}s were in one file, that file would have to end with \.{end.}, and
+\.{end.} stops {\logo METAPOST} {\it on the spot}. So if another document
+\.{input} that file, execution would stop after the figures came out, and its
+own \.{beginfig}s would never even run. \.{framedef.mp}, which holds only the
+definition, has no \.{end.}, so importing it can't cause this---another document
+can reuse the frame with whatever line color, background color and width it
+likes, as in \.{frame(0.6red, 0.95white, 0.4pt)}. \.{expr} parameters don't care
+about the type of color, so three \.{RGB} components or four \.{CMYK}
+components pass straight through.
 
-@ 낼 파일이 하나뿐이니 그저 열고, 누가 썼는지 밝히는 주석을 얹는다.
-@<출력 파일을 연다@>=
+@ There is only one file to write, so we just open it and put a comment on top
+saying who wrote it.
+@<Open the output file@>=
 out, err := os.Create("framedef.mp")
 if err != nil {
 	log.Fatal(err)
 }
 w := bufio.NewWriter(out)
-fmt.Fprintln(w, `% framedef.mp — 커누스의 별무늬로 지은 닫힌 투어 액자 매크로 (frame.go가 씀).`)
+fmt.Fprintln(w, `% framedef.mp -- Knuth's star-pattern frame as one closed tour (by frame.go).`)
 
-@ @<매크로를 정의한다@>=
+@ @<Define the macro@>=
 fmt.Fprintln(w, "def frame(expr line, bg, pw) =")
-@<배경을 칠하고 프리즈를 그린다@>
+@<Paint the background and draw the frieze@>
 fmt.Fprintln(w, "enddef;")
 note := ""
 if asg == knuthAsg {
-	note = "(커누스의 것)"
+	note = " (Knuth's)"
 }
-fmt.Printf("액자: %d×%d, 간선 %d개, 모서리 배치 %d%d%d%d%s, 하나의 닫힌 나이트 투어 ✓\n",
+fmt.Printf("Frame %d×%d: %d edges, corners %d%d%d%d%s, one closed knight's tour ✓\n",
 	Nh, Nw, len(es), asg[0], asg[1], asg[2], asg[3], note)
 
-@ 끝으로 재료의 지문을 찍어, \.{frames}가 지닌 것과 견줄 수 있게 한다.
-@<출력 파일을 닫는다@>=
+@ Finally we print the fingerprint of the materials, so that it can be compared
+with the one \.{frames} holds.
+@<Close the output file@>=
 w.Flush()
 out.Close()
-fmt.Printf("재료 지문: %08x (frames가 찍는 것과 같아야 한다)\n",
+fmt.Printf("Material fingerprint: %08x (must equal the one frames prints)\n",
 	fingerprint(knuthMod, knuthCorners))
 
-@ 액자의 두 변 길이는 명령행에서 받는다---인자가 없으면 기본값 $103\times73$(A4 비율)을
-쓰고, $N_h\,N_w$ 두 정수를 주면 그 크기로 짓는다. 이제는 인자를 넘겨받은 순서 그대로
-쓰므로 순서가 결과를 바꾼다. 그래서 가로 액자가 필요하면 그저 두 수를 바꿔 주면 된다.
-각 변은 $13$ 이상이면서 $6$으로 나눈 나머지가 $1$이어야 네 고리가 하나로 이어진다.
-@<명령행에서 액자 크기를 정한다@>=
+@ The two side lengths of the frame come from the command line---with no
+arguments the default $103\times73$ (A4 proportions) is used, and given two
+integers $N_h\,N_w$ the frame is built at that size. The arguments are used in
+the order given, so the order changes the result. So if you need a landscape
+frame, just swap the two numbers. Each side must be at least $13$ and leave
+remainder $1$ when divided by $6$ for the four cycles to join into one.
+@<Get the frame size from the command line@>=
 Nh, Nw := 103, 73
 switch len(os.Args) {
 case 1:
@@ -651,34 +743,38 @@ case 3:
 	Nh, e1 = strconv.Atoi(os.Args[1])
 	Nw, e2 = strconv.Atoi(os.Args[2])
 	if e1 != nil || e2 != nil {
-		log.Fatalf("사용법: %s [세로 가로]", os.Args[0])
+		log.Fatalf("usage: %s [height width]", os.Args[0])
 	}
 default:
-	log.Fatalf("사용법: %s [세로 가로]", os.Args[0])
+	log.Fatalf("usage: %s [height width]", os.Args[0])
 }
 for _, n := range []int{Nh, Nw} {
 	if n < 13 || n%6 != 1 {
-		log.Fatalf("각 변은 13 이상, 6으로 나눈 나머지가 1이어야 한다 (받은 값: %d)", n)
+		log.Fatalf("each side must be >= 13 and 1 mod 6 (got %d)", n)
 	}
 }
 
-@ 프리즈를 그리기 전에, 액자가 감싸는 직사각형을 배경색 |bg|로 칠한다. 칸 중심들의
-테두리 상자에 꼭 맞춰 칠하므로 그림 크기(=페이지에 앉는 자리)는 그대로다. 그 위에
-프리즈를 선 색 |line|으로 얹는다.
-@<배경을 칠하고 프리즈를 그린다@>=
+@ Before drawing the frieze, we paint the rectangle the frame encloses with the
+background color |bg|. It is painted to fit the bounding box of the cell centers
+exactly, so the size of the figure (= the space it takes on the page) is
+unchanged. On top of it goes the frieze in the line color |line|.
+@<Paint the background and draw the frieze@>=
 xr := float64(Nw-1) / 2 * u
 yr := float64(Nh-1) / 2 * u
 fmt.Fprintf(w, "  fill (%.1f,%.1f)--(%.1f,%.1f)--(%.1f,%.1f)--(%.1f,%.1f)--cycle withcolor bg;\n",
 	-xr, -yr, xr, -yr, xr, yr, -xr, yr)
-@<이음 집합을 {\logo METAPOST} 선분들로 그린다@>
+@<Draw the edge set as {\logo METAPOST} line segments@>
 
-@ 이음 집합을 {\logo METAPOST} 선분들로 그린다. 펜 굵기(\.{pw})와 선 색(\.{line})은
-\.{drawoptions}로 {\it 한 번만\/} 지정한다. {\logo METAPOST}의 \.{for}는 쉼표로
-늘어놓은 값 목록을 그대로 돌 수 있으니, 배열도 인덱스도 없이 경로 목록을
-\.{for q = 경로, 경로, ...: draw q; endfor}로 그린다---그래서 \.{framedef.mp}에는
-\.{draw}도 한 번, 첨자도 없이 경로 데이터만 남는다. 끝나면 \.{drawoptions()}로
-되돌려 다음 그림에 새지 않게 한다. 판의 위쪽이 위로 오도록 $y$를 뒤집고, 중심을 원점에 맞춘다.
-@<이음 집합을...@>=
+@ Draw the edge set as {\logo METAPOST} line segments. The pen width (\.{pw})
+and line color (\.{line}) are set {\it just once}, with \.{drawoptions}. A
+{\logo METAPOST} \.{for} can run directly over a comma-separated list of values,
+so the list of paths is drawn with no arrays or indices, as
+\.{for q = path, path, ...: draw q; endfor}---so \.{framedef.mp} holds just one
+\.{draw} and nothing but path data, without subscripts. At the end
+\.{drawoptions()} resets things so they don't leak into the next figure. $y$ is
+flipped so that the top of the board is at the top, and the center is put at
+the origin.
+@<Draw the edge set...@>=
 offx := float64(Nw-1) / 2
 offy := float64(Nh-1) / 2
 px := func(c cell) float64 { return (float64(c[1]) - offx) * u }
@@ -696,32 +792,35 @@ for i, e := range es {
 fmt.Fprintln(w, "  draw q; endfor")
 fmt.Fprintln(w, "  drawoptions();")
 
-@ 이음 집합을 다시 |loopID|에 넣어 고리가 하나뿐인지, 칸 수와 이음 수가 맞는지 본다.
-@<지은 것이 하나의 닫힌 투어인지 확인한다@>=
+@ We put the edge set through |loopID| once more to check that there is just
+one cycle and that the numbers of cells and edges agree.
+@<Check that the result is a single closed tour@>=
 esMap := map[edge]bool{}
 for _, e := range es {
 	esMap[e] = true
 }
 if _, nl := loopID(esMap); nl != 1 || len(es) != 6*(Nh+Nw)-36 {
-	log.Fatalf("액자가 닫힌 투어가 아니다 (고리 %d개, 이음 %d개)", nl, len(es))
+	log.Fatalf("the frame is not a closed tour (%d cycles, %d edges)", nl, len(es))
 }
 
-@ 프로그램이 표준 출력에 찍는 것은 이렇다.
+@ This is what the program prints on standard output.
 \medskip
 \begingroup
 \verbatim
-액자: 103×73, 간선 1020개, 모서리 배치 0123(커누스의 것), 하나의 닫힌 나이트 투어 ✓
-재료 지문: 74dc9931 (frames가 찍는 것과 같아야 한다)
+Frame 103×73: 1020 edges, corners 0123 (Knuth's), one closed knight's tour ✓
+Material fingerprint: 74dc9931 (must equal the one frames prints)
 !endgroup
 \endgroup
 \medskip
 \noindent
-첫 줄의 간선 $1020$개가 앞서 표로 세어 둔 $6(103+73)-36$ 그대로이고, 모서리 배치가
-$0123$이라는 것은 기본값 $103\times73$에서 커누스 자신의 배치가 그대로 통했다는 뜻이다.
+The $1020$ edges on the first line are exactly the $6(103+73)-36$ counted in
+the table earlier, and the corner arrangement ({\tt corners}) $0123$ means that at the default
+size $103\times73$, Knuth's own arrangement worked as is.
 
-그려 놓고 보면 커누스의 \.{KTf}와 똑같은---별이 촘촘히 맞물린---폭 3칸 직사각
-액자가 나온다. 한 붓에 그린 진짜 닫힌 나이트 투어다. 바로 이것으로 이 문서의
-{\it 모든 페이지\/}가 둘려 있다.
+Drawn out, it gives a rectangular frame three cells wide just like Knuth's
+\.{KTf}---with tightly interlocked stars. It is a genuine closed knight's tour,
+drawn in a single stroke. This is what surrounds {\it every page} of this
+document.
 $$\useimageresource width 7cm \decoframe$$
 
-@* 색인.
+@* Index.

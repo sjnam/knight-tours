@@ -1,6 +1,6 @@
-% 이 데모는 Knuth의 나이트 투어 전시장 맨 마지막 그림(KTf)의 겹친 액자를,
-% 7×7·31×31·55×55 세 크기의 진짜 닫힌 나이트 투어로 되살려 겹쳐 그린다.
-\input kotexgweb
+% This demo brings back the nested frames of the very last picture (KTf) in
+% Knuth's knight's tour gallery as genuine closed knight's tours of the three
+% sizes 7x7, 31x31 and 55x55, and draws them one inside another.
 \def\verbatim{\begingroup
   \def\do##1{\catcode`##1=12 } \dospecials
   \parskip 0pt \parindent 2em \let\!=!
@@ -9,12 +9,19 @@
 {\catcode`\^^M=13{\catcode`\ =13\gdef\verbatimdefs{\def^^M{\ \par}\let =\ }} %
   \gdef\verbatimgobble#1^^M{}}
 
-% 모든 페이지를 액자로 두른다. 액자 그림은 LuaTeX의 기본 명령으로 한 번만 읽어
-% 두고 쪽마다 그것을 가리킨다---쪽마다 새로 읽으면 PDF에 같은 그림이 쪽 수만큼
-% 실린다. \FrameBG는 세로 자리를 차지하지 않는(=\vbox to 0pt) 액자
-% 덧그림으로, 본문 상자 위에 겹쳐 찍힌다. 액자를 텍스트 영역보다 크게 그려
-% 테두리가 종이 여백에 걸치게 한다. 본문 페이지는 \plainoutput이 내보내므로 그것을
-% 다시 정의해 \FrameBG를 얹는다.
+% The Computer Modern fonts have no multiplication sign or check mark as
+% characters, so the two that the program prints are made active and drawn
+% from the math fonts.
+\catcode`\×=13 \def×{\leavevmode\hbox{$\times$}}
+\catcode`\✓=13 \def✓{\leavevmode\hbox{$\surd$}}
+
+% Put a frame around every page. The frame picture is read only once, with
+% LuaTeX's own primitives, and every page refers to it---reading it anew on each
+% page would put as many copies of the same picture into the PDF as there are
+% pages. \FrameBG is a frame overlay that takes up no vertical space
+% (=\vbox to 0pt), printed on top of the page body. The frame is drawn larger
+% than the text area so that its border reaches into the paper margins. Text
+% pages are shipped out by \plainoutput, so we redefine it to add \FrameBG.
 \saveimageresource width 7.55in height 11.05in {decoframe.pdf}
 \edef\decoframe{\the\lastsavedimageresourceindex}
 \def\FrameBG{\vbox to 0pt{\vskip-.72in
@@ -22,9 +29,10 @@
   \nointerlineskip}
 \def\plainoutput{\shipout\vbox{\FrameBG\makeheadline\pagebody\makefootline}%
   \advancepageno \ifnum\outputpenalty>-20000 \else\dosupereject\fi}
-% 색인은 2단 조판이라 \plainoutput이 아니라 gwebmac의 \coloutput이 직접 shipout
-% 한다. 그 shipout에도 \FrameBG를 얹어 색인 페이지까지 액자로 두른다(정의는
-% gwebmac의 것을 그대로 옮기고 맨 앞에 \FrameBG만 더한 것이다).
+% The index is set in two columns, so it is shipped out not by \plainoutput but
+% directly by gwebmac's \coloutput. We add \FrameBG to that shipout too, so that
+% the index pages are framed as well (the definition is gwebmac's, copied as is,
+% with only \FrameBG added at the front).
 \def\coloutput{%
   \if L\lr
     \global\setbox\lbox=\box255 \gdef\lr{R}%
@@ -43,33 +51,38 @@
 
 \font\logo=logo10
 
-\def\title{커누스의 겹친 세 액자}
+\def\title{KNUTH'S THREE NESTED FRAMES}
 
-@* 들어가며. 커누스의 \pdfURL{{\it 나이트 투어 전시장}}%
-{https://cs.stanford.edu/\TILDE/knuth/knights.html}의 맨 마지막
-그림은 겹친 액자다. 커누스는 이렇게 적었다: 
+@* Introduction. The very last picture in Knuth's
+\pdfURL{{\it knight's tour gallery}}%
+{https://cs.stanford.edu/\TILDE/knuth/knights.html} shows nested frames. Knuth
+wrote:
 \smallskip
-{\narrower\narrower\narrower\noindent\it
+{\narrower\narrower\narrower\noindent\sl
 The wall to the left of the elevator on level~8 completes the exhibit
 by illustrating a brand-new kind of knight's tour, not previously studied:
-A set of {\sl nested frames}, each only three cells wide. Here we see a
+A set of nested frames, each only three cells wide. Here we see a
 $7\times7$ frame inside a $31\times31$ frame inside a $55\times55$ frame. Each
 larger frame is obtained from the next-smaller one by inserting four of the
-modules that were used in the frieze on level~4. For several days I feared that
+modules that were used in the frieze on level~4! For several days I feared that
 such tours would be impossible; but suddenly everything clicked into place.
 \smallskip}
 \noindent
-커누스의 말을 토대로 그의 겹친 액자 {\it 그 자체\/}를 되살려보자. 세 액자는 저마다 폭 3칸 사각
-테두리를 한 붓에 도는 {\it 진짜 닫힌 나이트 투어\/}이고, 나중에 우리의 프로그램이 그것을 확인한다.
+Going by Knuth's words, let's bring back his nested frames {\it themselves}.
+Each of the three frames is {\it a genuine closed knight's tour} that runs in a
+single stroke around a rectangular border three cells wide, and our program
+will check this later.
 
-나는 먼저 커누스의 세 투어를 그의 \pdfURL{{\it 그림}}{https://cs.stanford.edu/\TILDE/knuth/frames.jpg}%
-에서 간선 단위로 읽어 냈다.
-읽어 낸 투어를 나이트 이동 문자열로 적어 배열 |tours|에 담고, 되짚어 이어
-칸으로 펼친 뒤, {\it 모든 칸이 꼭 한 번씩\/} 나오고 마지막 이동이 출발 칸으로
-돌아오는 하나의 닫힌 고리임을 검증한다. 그리고 세 투어가 커누스의 말대로
-{\it 마디를 끼워 넣어\/} 자라는지, 변마다 놓인 마디 수로 확인한다. 끝으로 세 투어를
-한 중심에 겹쳐 \.{frames.mp}에 그렸다. 커누스의 그것과 정확히 일치했을 때의 쾌감이란!
-마지막에 그 아름다움을 감상할 수 있을 것이다. 프로그램의 뼈대는 다음과 같다.
+First I read Knuth's three tours off his
+\pdfURL{{\it picture}}{https://cs.stanford.edu/\TILDE/knuth/frames.jpg}, edge
+by edge. The tours so read are written as strings of knight's moves and kept in
+the array |tours|; we retrace them into cells and verify that each is a single
+closed cycle in which {\it every cell appears exactly once} and the last move
+returns to the starting cell. Then we check, by the number of modules on each
+side, that the three tours really grow {\it by inserting modules}, as Knuth
+says. Finally the three tours are drawn into \.{frames.mp}, nested about one
+center. The thrill when it matched his exactly! You can enjoy its beauty at the
+end. Here is the outline of the program.
 
 @c
 package main
@@ -84,20 +97,21 @@ import (
 	"strings"
 )
 
-@<타입 정의와 변수들@>
-@<보조 루틴들@>
+@<Type definitions and variables@>
+@<Helper routines@>
 
 func main() {
-	@<세 투어를 검증하고 재귀를 보인다@>
-	@<커누스가 적어 둔 모티프와 대조한다@>
-	@<구성법으로 되지어 대조한다@>
-	@<겹친 액자 \.{frames.mp}를 쓴다@>
+	@<Verify the three tours and show the recursion@>
+	@<Compare with the motif Knuth wrote down@>
+	@<Rebuild by the construction and compare@>
+	@<Write the nested frames \.{frames.mp}@>
 }
 
-@* 커누스의 세 나이트 투어. 칸은 $(r,c)$로 적되, 세 액자를 한 중심에 겹치기 좋도록 {\it 두 배\/}
-좌표를 쓴다(중심이 원점, 칸은 짝수 자리). 그래서 나이트 한 걸음은 |km|의 방향을 두
-배 한 것이다.
-@<타입...@>=
+@* Knuth's three knight's tours. A cell is written $(r,c)$, but so that the
+three frames can easily be nested about one center, we use {\it doubled}
+coordinates (the center is the origin, and cells sit at even positions). So one
+knight's step is twice a direction of |km|.
+@<Type...@>=
 type cell = [2]int
 type edge = [2]cell
 
@@ -105,8 +119,9 @@ var km = [8]cell{
 	{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1},
 }
 
-@ 함수 |canon|은 이음을 한 방향으로 정규화해 중복을 없앤다.
-@<보조...@>=
+@ The function |canon| normalizes an edge to one direction, to avoid
+duplicates.
+@<Helper...@>=
 func canon(a, b cell) edge {
 	if a[0] > b[0] || (a[0] == b[0] && a[1] > b[1]) {
 		return edge{b, a}
@@ -114,11 +129,13 @@ func canon(a, b cell) edge {
 	return edge{a, b}
 }
 
-@ 커누스의 세 투어를 살펴보자. 투어 하나는 출발 칸과 이동 문자열로 적는다. 이동 문자열의 글자 하나는
-|km|의 방향 번호($0$--$7$)이니, 한 액자를 도는 나이트의 발자국을 그대로 옮긴 것이다.
-좌표는 두 배라 각 이동은 |km|의 두 배만큼 나아간다. 세 문자열은 각각 $48$, $336$,
-$624$걸음으로, 폭 3칸 테두리의 칸 수($12N-36$)와 정확히 맞는다.
-@<타입...@>=
+@ Let's look at Knuth's three tours. A tour is written as a starting cell and a
+string of moves. Each character of the string is a direction number ($0$--$7$)
+of |km|, so the string is a straight transcript of the footprints of the knight
+going around a frame. The coordinates are doubled, so each move advances by
+twice |km|. The three strings have $48$, $336$ and $624$ steps, exactly the
+number of cells in a border three cells wide ($12N-36$).
+@<Type...@>=
 type tour struct {
 	start cell
 	moves string
@@ -150,9 +167,10 @@ var tours = []tour{
 		"6257575664644737316262633737343737316262633737343737"},
 }
 
-@ 투어를 잇고 우리가 뽑아낸 이동 문자열이 정확한지 검증해보자. 먼저 이동 문자열을 되짚어 칸의 고리로 펼친다.
-두 배 좌표라 걸음마다 |km|의 두 배를 더한다.
-@<보조...@>=
+@ Let's join up the tours and verify that the move strings we extracted are
+correct. First the move string is retraced and spread out into a cycle of cells.
+The coordinates are doubled, so each step adds twice |km|.
+@<Helper...@>=
 func (t tour) cells() []cell {
 	cs := make([]cell, len(t.moves))
 	c := t.start
@@ -164,8 +182,8 @@ func (t tour) cells() []cell {
 	return cs
 }
 
-@ 이음(간선)은 고리에서 잇닿은 두 칸의 쌍이다.
-@<보조...@>=
+@ An edge is a pair of cells adjacent in the cycle.
+@<Helper...@>=
 func (t tour) edges() []edge {
 	cs := t.cells()
 	es := make([]edge, len(cs))
@@ -175,10 +193,11 @@ func (t tour) edges() []edge {
 	return es
 }
 
-@ 검증은 두 가지를 본다. 모든 칸이 서로 다른지(해밀턴)와 마지막 걸음이 출발 칸으로
-닫히는지. 걸음마다 나이트 거리인 것은 이동 문자열을 |km|으로 지었으니 저절로 참이다. 둘이 다
-참이면 {\it 하나의 닫힌 나이트 투어\/}다.
-@<보조...@>=
+@ The verification looks at two things: whether all the cells are distinct
+(Hamiltonian), and whether the last step closes back to the starting cell. That
+every step is a knight's move is automatically true, since the move string was
+built from |km|. If both hold, it is {\it a single closed knight's tour}.
+@<Helper...@>=
 func (t tour) verify() (int, bool) {
 	cs := t.cells()
 	seen := map[cell]bool{}
@@ -193,30 +212,35 @@ func (t tour) verify() (int, bool) {
 	return len(cs), cell{last[0] + 2*m[0], last[1] + 2*m[1]} == t.start
 }
 
-@ 주기가 6인 실제 별무늬 한 마디를 살펴보자. 이 마디는 앞서 밝혔듯이 그림 \.{KTf.jpg}에서
-직접 읽어 낸 것이다. 위쪽 변의 띠 좌표(행 $0,1,2$)로 적었고, 한 마디는 여섯 칸 주기로 열여덟 개의
-이음을 갖는다. 이 마디로 세 투어의 재귀를 확인한다.
+@ Let's look at one actual module of the star pattern, with period 6. As said
+before, this module was read directly off the picture \.{KTf.jpg}. It is written
+in the strip coordinates of the top side (rows $0,1,2$), and one module has
+eighteen edges over a period of six cells. With this module we check the
+recursion of the three tours.
 
-이 마디가 어디서 온 것인지는 커누스가 밝혀 두었다. 겹친 액자를 두고 그는 ``the modules
-that were used in the frieze on level~4''를 끼워 넣어 자란다고 했는데, 바로 그 4층
-프리즈의 모티프를 전시장 안내글의 {\it 다른 층\/} 대목---{\sl Level 3: Long and skinny
-tours\/}---에서 이렇게 적어 두었다:
+Knuth has revealed where this module comes from. Of the nested frames he says
+that they grow by inserting ``the modules that were used in the frieze on
+level~4''---and he wrote down the motif of that very frieze in the gallery notes
+for {\it another level}, {\sl Level 3: Long and skinny tours}:
 \smallskip
 {\narrower\noindent\sl One can verify that, on level~4, $2n$ copies of the motif
 `\.{011-223-110-212-131-222}' will give a $3\times(12n+14)$ cycle.\smallskip}
 \noindent
-묶음이 여섯이니 $3\times6$ 블록, 곧 칸 열여덟이다. 닫힌 투어는 칸마다 이음이 둘이라 한
-주기의 이음 수가 곧 칸 수이니, 우리가 그림에서 읽어 낸 이음 {\it 열여덟\/}과 맞아떨어진다.
-$2n$개를 이어 $12n+14$가 되는 것도 여섯 칸짜리 모티프와 앞뒤가 맞는다.
+Six groups make a $3\times6$ block, that is, eighteen cells. A closed tour has
+two edges at each cell, so the number of edges in one period equals the number
+of cells, which agrees with the {\it eighteen} edges we read off the picture.
+That $2n$ copies give $12n+14$ also fits a motif six cells long.
 
-@ 표기법은 그의 책 {\it Selected Papers on Fun and Games\/} 42장 {\sl Long and Skinny
-Knight's Tours\/}에 있다. 책장에서 그 책을 꺼내어 42번째 장을 읽으니 규칙이 또렷했다. 그래서
-이제 그림만이 아니라 {\it 그가 손수 적은 문자열\/}로도 |knuthMod|를 재어 볼 수 있게 되었다.
-덧붙이자면 8층에도 프리즈가 따로 있고(모티프 `\.{133-122-011-023-131-110-231-223-001-101}',
-$3\times(10n+20)$ 고리) 그것은 엘리베이터 {\it 문 위\/}에 있으니, {\it 왼쪽 벽\/}의 겹친 액자와
-헷갈리지 말 일이다.
+@ The notation is explained in Chapter 42, {\sl Long and Skinny Knight's
+Tours}, of his book {\sl Selected Papers on Fun and Games}. When I took the book
+down from the shelf and read Chapter 42, the rules were clear. So now |knuthMod|
+can be checked not only against the picture but also against {\it a string he
+wrote down himself}. Incidentally, level~8 has a frieze of its own (motif
+`\.{133-122-011-023-131-110-231-223-001-101}', $3\times(10n+20)$ cycles), but it
+is {\it above the elevator doors}; don't confuse it with the nested frames on
+the {\it left wall}.
 
-@<타입...@>=
+@<Type...@>=
 var knuthMod = []edge{
 	{{0, 0}, {1, 2}}, {{1, 0}, {2, 2}}, {{0, 1}, {1, 3}}, {{1, 1}, {0, 3}},
 	{{2, 1}, {1, 3}}, {{2, 1}, {0, 2}}, {{0, 2}, {2, 3}}, {{1, 2}, {2, 4}},
@@ -225,10 +249,12 @@ var knuthMod = []edge{
 	{{1, 5}, {0, 7}}, {{2, 5}, {0, 6}},
 }
 
-@ 재귀를 확인해보자. 투어를 판 좌표$[0,N)$의 이음 집합으로 옮긴 뒤(두 배 좌표를 도로
-반으로 접는다), 위쪽 변을 훑어 |knuthMod| 한 마디가 통째로 놓인 열 위치를 센다.
-커누스의 말대로라면 큰 액자일수록 변마다 마디가 더 많아야 한다.
-@<보조...@>=
+@ Let's check the recursion. After moving a tour into a set of edges in board
+coordinates $[0,N)$ (folding the doubled coordinates back in half), we scan the
+top side and count the column positions at which a whole |knuthMod| module
+lies. If Knuth is right, the larger the frame, the more modules each side should
+have.
+@<Helper...@>=
 func edgeSet(t tour, N int) map[edge]bool {
 	m := map[edge]bool{}
 	h := N - 1
@@ -240,8 +266,9 @@ func edgeSet(t tour, N int) map[edge]bool {
 	return m
 }
 
-@ 위쪽 변에 마디가 통째로 놓인 열 오프셋의 개수가 곧 ``변마다 마디 수''다.
-@<보조...@>=
+@ The number of column offsets at which a whole module lies on the top side is
+the ``number of modules per side.''
+@<Helper...@>=
 func modulesPerSide(es map[edge]bool, N int) int {
 	count := 0
 	for off := -4; off < N; off++ {
@@ -261,60 +288,64 @@ func modulesPerSide(es map[edge]bool, N int) int {
 	return count
 }
 
-@ 액자 크기 $N$은 칸 수에서 거꾸로 얻는다
-($12N-36$개이므로 $N=(\hbox{칸}+36)/12$). 각 투어가 하나의 닫힌 투어임을 확인하고,
-변마다 놓인 마디 수를 함께 찍는다.
-@<세 투어를 검증하고 재귀를 보인다@>=
+@ The frame size $N$ is obtained backward from the number of cells (there are
+$12N-36$, so $N=(\hbox{cells}+36)/12$). We check that each tour is a single
+closed tour, and print the number of modules on each side along with it.
+@<Verify the three tours and show the recursion@>=
 for _, t := range tours {
 	n, ok := t.verify()
 	if !ok {
-		log.Fatalf("투어가 닫힌 나이트 투어가 아니다 (칸 %d개)", n)
+		log.Fatalf("the tour is not a closed knight's tour (%d cells)", n)
 	}
 	N := (n + 36) / 12
 	k := modulesPerSide(edgeSet(t, N), N)
-	fmt.Printf("%2d×%-2d 액자: 칸 %3d개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 %d개\n",
-		N, N, n, k)
+	fmt.Printf("%2d×%-2d frame: %3d cells, one closed knight's tour ✓, "+
+		"%d modules per side\n", N, N, n, k)
 }
 
-@* 커누스가 적어 둔 모티프를 푼다. 42번째 장은 $3\times n$ 투어를 {\it 열 단위로 이어 붙이는
-상태 기계\/}로 본다. 열을 하나 더 붙일 때, 새 열의 세 칸 $(0,j)\cdot(1,j)\cdot(2,j)$로
-어떤 이음이 들어오는지를 세 자리 수 {\it abc\/}로 적는다. 자리마다 값이 더해진다
-(p.\thinspace514):
+@* Decoding the motif Knuth wrote down. Chapter 42 views a $3\times n$ tour as
+{\it a state machine that adds one column at a time}. When one more column is
+added, a three-digit number {\it abc\/} tells which edges come into the three
+cells $(0,j)\cdot(1,j)\cdot(2,j)$ of the new column, with values adding up digit
+by digit (p.\thinspace514):
 \smallskip
 {\narrower
-{\it a\/}: $+1$은 $(1,j\!-\!2)$--$(0,j)$, $+2$는 $(2,j\!-\!1)$--$(0,j)$\par
-{\it b\/}: $+1$은 $(0,j\!-\!2)$--$(1,j)$, $+2$는 $(2,j\!-\!2)$--$(1,j)$\par
-{\it c\/}: $+1$은 $(0,j\!-\!1)$--$(2,j)$, $+2$는 $(1,j\!-\!2)$--$(2,j)$\par}
+{\it a\/}: $+1$ is $(1,j\!-\!2)$--$(0,j)$, $+2$ is $(2,j\!-\!1)$--$(0,j)$\par
+{\it b\/}: $+1$ is $(0,j\!-\!2)$--$(1,j)$, $+2$ is $(2,j\!-\!2)$--$(1,j)$\par
+{\it c\/}: $+1$ is $(0,j\!-\!1)$--$(2,j)$, $+2$ is $(1,j\!-\!2)$--$(2,j)$\par}
 \smallskip
 \noindent
-나이트가 새 열로 들어오는 길은 이 여섯뿐이니 빠짐이 없다. ($+4$는 열린 투어의 양 끝을
-다루는 가상 꼭짓점 $\infty$로 가는 이음인데, 닫힌 투어에는 나오지 않는다.)
+These six are the only ways for a knight to come into a new column, so nothing
+is missing. ($+4$ is an edge to the virtual vertex $\infty$ that handles the two
+ends of an open tour, which does not occur in a closed tour.)
 
-@ 규칙을 표로 적는다. |codeRules[pos][bit]|은 새 열의 |pos|행으로 들어오는 이음의
-반대쪽 끝이 어느 행, 몇 열 뒤인지다.
-@<타입...@>=
+@ The rules are written as a table. |codeRules[pos][bit]| says in which row,
+and how many columns back, lies the other end of an edge coming into row |pos|
+of the new column.
+@<Type...@>=
 var codeRules = [3][2]cell{
 	{{1, -2}, {2, -1}},
 	{{0, -2}, {2, -2}},
 	{{0, -1}, {1, -2}},
 }
 
-var knuthMotif = "011-223-110-212-131-222" // 4층의 프리즈 (42장 p.514의 표기)
+var knuthMotif = "011-223-110-212-131-222" // the frieze on level 4 (notation of Ch. 42, p.514)
 
-@ 모티프를 |reps|번 되풀이해 이음으로 편다. 마디 하나가 여섯 열이니 전이도 여섯이다.
-@<보조...@>=
+@ The motif is repeated |reps| times and spread out into edges. A module is six
+columns, so there are six transitions as well.
+@<Helper...@>=
 func motifEdges(motif string, reps int) map[edge]bool {
 	es, j := map[edge]bool{}, 0
 	for r := 0; r < reps; r++ {
 		for _, g := range strings.Split(motif, "-") {
-			@<전이 하나가 더하는 이음을 담는다@>
+			@<Collect the edges one transition adds@>
 			j++
 		}
 	}
 	return es
 }
 
-@ @<전이 하나가 더하는 이음을 담는다@>=
+@ @<Collect the edges one transition adds@>=
 for pos := 0; pos < 3; pos++ {
 	d := int(g[pos] - '0')
 	for bit := 0; bit < 2; bit++ {
@@ -325,9 +356,10 @@ for pos := 0; pos < 3; pos++ {
 	}
 }
 
-@ 견줄 상대는 |knuthMod|를 여섯 열씩 밀어 깐 무늬다. 열 위상이 어디서 시작하느냐는
-서로 다를 수 있으니, 가운데 창만 잘라 견주고 이동은 찾아본다.
-@<보조...@>=
+@ What we compare against is |knuthMod| laid down repeatedly, six columns
+apart. Where the column phase starts may differ between the two, so we cut out
+just a window in the middle to compare, and search for the shift.
+@<Helper...@>=
 func tileMod(reps int) map[edge]bool {
 	es := map[edge]bool{}
 	for t := 0; t < reps; t++ {
@@ -338,7 +370,7 @@ func tileMod(reps int) map[edge]bool {
 	return es
 }
 
-@ @<보조...@>=
+@ @<Helper...@>=
 func window(es map[edge]bool, lo, hi, shift int) map[edge]bool {
 	out := map[edge]bool{}
 	for e := range es {
@@ -351,9 +383,9 @@ func window(es map[edge]bool, lo, hi, shift int) map[edge]bool {
 	return out
 }
 
-@ 이제 대조한다. 두 무늬가 열 이동 하나로 포개지면, 우리가 그림에서 읽어 낸 마디가
-커누스가 손수 적은 그것과 같다는 뜻이다.
-@<커누스가 적어 둔 모티프와 대조한다@>=
+@ Now the comparison. If the two patterns coincide under one column shift, the
+module we read off the picture is the same as the one Knuth wrote down himself.
+@<Compare with the motif Knuth wrote down@>=
 mine := window(tileMod(14), 20, 56, 0)
 theirs := motifEdges(knuthMotif, 14)
 matched := false
@@ -361,23 +393,27 @@ for s := -40; s <= 40 && !matched; s++ {
 	matched = same(window(theirs, 20, 56, s), mine)
 }
 if !matched {
-	log.Fatal("커누스가 적어 둔 모티프가 knuthMod와 다른 무늬다")
+	log.Fatal("the motif Knuth wrote down is a different pattern from knuthMod")
 }
-fmt.Printf("모티프 대조: %s가 knuthMod와 같은 무늬 ✓ (창 안의 이음 %d개)\n",
+fmt.Printf("Motif check: %s = knuthMod ✓ (%d edges in the window)\n",
 	knuthMotif, len(mine))
 
-@* 구성법으로 다시 만들어 대조한다. 이웃한 \.{frame.gw} 프로그램은 커누스의 무늬로 {\it 새로운
-크기\/}의 액자를 짓는다. 그 구성법은 이렇다---네 변에 마디를 여섯 칸씩 이어 깔고, 네
-모서리에 매듭을 얹는다. 그 매듭이 넷 다 같지 않다는 것이 요령의 핵심이다.
+@* Rebuilding by the construction and comparing. The neighboring program
+\.{frame.gw} builds frames of {\it new sizes} from Knuth's pattern. Its
+construction is this---lay modules along the four sides, six cells apart, and
+put knots at the four corners. The heart of the trick is that the four knots are
+not all alike.
 
-여기서는 그 구성법이 정말 커누스의 것을 되살리는지 {\it 이 프로그램 안에서\/}
-확인한다. 위에서 읽어 낸 커누스의 투어를 근거로 삼아, 마디를 걷어 낸 나머지에서 모서리
-매듭을 {\it 직접 뽑아내고\/}, 그것으로 액자를 되지어 원본과 견준다. 그러니 어느 한쪽이
-틀어지면 빌드가 멈춘다.
+Here we check {\it within this program} that the construction really brings
+back Knuth's frames. On the basis of Knuth's tours read above, we {\it extract}
+the corner knots {\it directly} from what remains after removing the modules,
+rebuild the frames from them, and compare with the originals. So if either side
+goes wrong, the build stops.
 
-@ 판 좌표에서 쓰는 잔심부름들이다. |isBorder|는 폭 3칸 테두리의 칸을 가리고, |put|은
-두 끝이 다 테두리일 때만 이음을 받는다.
-@<보조...@>=
+@ Small chores in board coordinates. |isBorder| picks out the cells of the
+border three cells wide, and |put| accepts an edge only if both its ends are on
+the border.
+@<Helper...@>=
 func isBorder(c cell, N int) bool {
 	r, cc := c[0], c[1]
 	return r >= 0 && r < N && cc >= 0 && cc < N &&
@@ -390,8 +426,9 @@ func put(es map[edge]bool, N int, a, b cell) {
 	}
 }
 
-@ 함수 |xforms|는 위쪽 변을 나머지 세 변으로 옮기는 $90^\circ$ 회전 넷이다.
-@<보조...@>=
+@ The function |xforms| gives the four $90^\circ$ rotations that move the top
+side to the other three sides.
+@<Helper...@>=
 func xforms(N int) []func(r, c int) cell {
 	return []func(r, c int) cell{
 		func(r, c int) cell { return cell{r, c} },
@@ -401,8 +438,9 @@ func xforms(N int) []func(r, c int) cell {
 	}
 }
 
-@ 네 변에 마디를 깐다. 오프셋 $5,11,\ldots$로 이어 깔되 모서리는 매듭에 내준다.
-@<보조...@>=
+@ Lay modules on the four sides, at offsets $5,11,\ldots$, leaving the corners
+to the knots.
+@<Helper...@>=
 func sideMods(N int) map[edge]bool {
 	es := map[edge]bool{}
 	for _, f := range xforms(N) {
@@ -415,10 +453,12 @@ func sideMods(N int) map[edge]bool {
 	return es
 }
 
-@ 이제 매듭을 뽑는다. 커누스의 이음에서 마디를 걷어 내면 남는 것이 모서리 매듭이다.
-남은 이음을 가까운 모서리별로 가르고, 그 모서리를 원점으로 하는 좌표로 되돌린다
-(|xforms|의 역변환이다). 늘 같은 차례로 나오도록 정렬해 둔다.
-@<보조...@>=
+@ Now we extract the knots. Remove the modules from Knuth's edges, and what
+remains are the corner knots. The remaining edges are divided according to the
+nearest corner and turned back into coordinates with that corner as origin (the
+inverse of |xforms|). They are sorted so that they always come out in the same
+order.
+@<Helper...@>=
 func cornerKnots(t tour, N int) [4][]edge {
 	rest := edgeSet(t, N)
 	for e := range sideMods(N) {
@@ -432,12 +472,13 @@ func cornerKnots(t tour, N int) [4][]edge {
 		func(r, c int) cell { return cell{c, h - r} },
 	}
 	var out [4][]edge
-	@<남은 이음을 모서리별로 갈라 담는다@>
+	@<Sort the remaining edges by corner@>
 	return out
 }
 
-@ 이음의 두 끝이 다 위쪽 절반이면 위, 다 왼쪽 절반이면 왼쪽---그렇게 네 모서리를 가른다.
-@<남은 이음을 모서리별로 갈라 담는다@>=
+@ If both ends of an edge are in the top half it is top, if both are in the
+left half it is left---that is how the four corners are told apart.
+@<Sort the remaining edges by corner@>=
 for e := range rest {
 	top := e[0][0] <= N/2 && e[1][0] <= N/2
 	left := e[0][1] <= N/2 && e[1][1] <= N/2
@@ -457,8 +498,9 @@ for q := range out {
 	sort.Slice(out[q], func(i, j int) bool { return lessE(out[q][i], out[q][j]) })
 }
 
-@ 함수 |lessE|는 이음을 한 줄로 세운다. |same|은 두 이음 집합이 같은지 본다.
-@<보조...@>=
+@ The function |lessE| puts edges in a line, and |same| checks whether two sets
+of edges are equal.
+@<Helper...@>=
 func lessE(x, y edge) bool {
 	if x[0] != y[0] {
 		return x[0][0] < y[0][0] || (x[0][0] == y[0][0] && x[0][1] < y[0][1])
@@ -478,9 +520,10 @@ func same(a, b map[edge]bool) bool {
 	return true
 }
 
-@ 뽑아낸 매듭으로 액자를 되짓는다. 마디를 깔고 네 모서리에 매듭을 제자리로 옮겨 얹으면
-그만이다---2-opt 같은 뒷손질은 없다.
-@<보조...@>=
+@ Rebuild a frame from the extracted knots. Lay the modules, move the knots to
+their places at the four corners, and that is all---no touching up such as
+2-opt.
+@<Helper...@>=
 func rebuild(N int, kn [4][]edge) map[edge]bool {
 	es := sideMods(N)
 	for q, f := range xforms(N) {
@@ -491,11 +534,12 @@ func rebuild(N int, kn [4][]edge) map[edge]bool {
 	return es
 }
 
-@ 재료를 한 줄의 수로 줄인 것이 {\it 지문\/}이다(FNV-1a). 마디와 매듭 넷을 모두 넣어
-찍으므로 재료 전부를 덮는다. \.{frame.gw} 쪽도 제가 지닌 |knuthMod|과 |knuthCorners|의
-지문을 같은 방식으로 찍으니, 둘을 견주면 두 프로그램이 같은 재료를 쓰고 있는지 한눈에
-안다.
-@<보조...@>=
+@ The {\it fingerprint} reduces the materials to a single number (FNV-1a). It
+takes in the module and all four knots, so it covers all the materials.
+\.{frame.gw} computes the fingerprint of its own |knuthMod| and |knuthCorners|
+in the same way, so comparing the two tells at a glance whether the two programs
+use the same materials.
+@<Helper...@>=
 func fingerprint(mod []edge, kn [4][]edge) uint32 {
 	h := uint32(2166136261)
 	for _, es := range append([][]edge{mod}, kn[:]...) {
@@ -510,84 +554,95 @@ func fingerprint(mod []edge, kn [4][]edge) uint32 {
 	return h
 }
 
-@ $31$과 $55$에서 뽑은 매듭이 같은지 보고(크기와 무관한 재료라는 뜻이다), 그것으로
-되지은 액자가 커누스의 것과 이음 하나까지 같은지 본다. $7\times7$이 빠진 까닭은 곧이어
-따로 밝힌다.
-@<구성법으로 되지어 대조한다@>=
+@ We check that the knots extracted from $31$ and $55$ are the same (meaning the
+materials don't depend on the size), and that the frames rebuilt from them agree
+with Knuth's, edge for edge. Why $7\times7$ is left out is explained separately
+right after.
+@<Rebuild by the construction and compare@>=
 kn31, kn55 := cornerKnots(tours[1], 31), cornerKnots(tours[2], 55)
 if fingerprint(knuthMod, kn31) != fingerprint(knuthMod, kn55) {
-	log.Fatal("31과 55에서 뽑은 모서리 매듭이 서로 다르다")
+	log.Fatal("the corner knots extracted from 31 and 55 differ")
 }
-@<되지은 액자를 원본과 견준다@>
-fmt.Printf("구성법 대조: 31·55의 모서리 매듭이 같고, 되지은 액자가 원본과 일치 ✓\n")
-fmt.Printf("재료 지문: %08x (frame이 찍는 것과 같아야 한다)\n",
+@<Compare the rebuilt frames with the originals@>
+fmt.Printf("Construction check: knots of 31 and 55 agree, rebuilt frames match ✓\n")
+fmt.Printf("Material fingerprint: %08x (must equal the one frame prints)\n",
 	fingerprint(knuthMod, kn55))
-@<7×7은 왜 이 구성법으로 안 되는지 재어 본다@>
+@<Measure why $7\times7$ lies outside the construction@>
 
-@ 그런데 왜 $7\times7$만 이동 문자열로 적을 수밖에 없는가? {\it 재료가 모자라서가 아니다\/}.
-매듭 넷을 $7\times7$ 판에 그대로 얹어 보면 판 안에 이음이 일흔 개나 남는데, 정작 필요한
-것은 마흔여덟 개다. 게다가 커누스의 마흔여덟 개는 그 일흔 개 안에 {\it 하나도 빠짐없이\/}
-들어 있다. 모자란 게 아니라 스물두 개가 남아돈다.
+@ But why must $7\times7$ alone be written as a move string? {\it Not for lack
+of material.} Put the four knots onto the $7\times7$ board as they are, and
+seventy edges remain on the board, while only forty-eight are needed. What is
+more, Knuth's forty-eight are {\it all, without exception,} among those seventy.
+Far from too few, there are twenty-two too many.
 
-까닭은 매듭끼리 포개져서다. 매듭 하나는 모서리에서 세로로 여덟 줄, 가로로 일곱 칸을
-차지한다. 그러니 한 변에는 한 매듭의 가로팔(일곱 칸)과 이웃 매듭의 세로팔(여덟 칸)이
-나란히 놓여, 각각 $0\ldots6$열과 $N-8\ldots N-1$열을 차지한다. $N=31$이면 둘 사이가
-벌어져 그 틈을 마디가 메우고, $N=13$이면 두 칸($5,6$열)이 겹쳐 서로 맞물린다---여기까지가
-성한 겹침이다. 그런데 $N=7$이면 뒤엣것이 $-1$열에서 시작해야 한다. 판 밖이다.
+The reason is that the knots overlap one another. One knot takes up eight rows
+down and seven columns across at its corner. So on a side, the horizontal arm
+of one knot (seven cells) and the vertical arm of the neighboring knot (eight
+cells) lie side by side, taking columns $0\ldots6$ and $N-8\ldots N-1$. With
+$N=31$ there is a gap between them, which modules fill; with $N=13$ two cells
+(columns $5,6$) overlap and the knots interlock---up to here the overlap is
+sound. But with $N=7$ the latter would have to start at column $-1$. That is off
+the board.
 
-두 매듭이 포개지면 칸마다 이음이 둘을 넘어 버리고, 남아도는 스물두 개 중 어느 것을
-덜어 내야 하는지는 구성법이 말해 주지 않는다.
+When two knots are overlaid, cells get more than two edges, and the
+construction doesn't say which of the twenty-two extra edges to remove.
 
-@ ``말해 주지 않는다''는 것을 좀 더 밀어붙여 보자. 쌓인 일흔 개 안에서 {\it 모든 칸이
-차수 $2$인\/} 부분집합을 남김없이 세어 보면 열아홉 가지가 나오고, 그중 고리가 하나뿐인
-것---곧 진짜 닫힌 투어---은 {\it 일곱 가지\/}다. 커누스의 $7\times7$은 그 일곱 중
-하나일 뿐이다. 나머지 여섯도 똑같이 멀쩡한 닫힌 투어여서, 구성법만으로는 어느 것이
-그의 것인지 가릴 길이 없다.
+@ Let's push ``doesn't say'' a little further. Counting exhaustively, among the
+seventy piled-up edges, the subsets in which {\it every cell has degree~$2$}
+gives nineteen, and of those, the ones with a single cycle---that is, genuine
+closed tours---number {\it seven}. Knuth's $7\times7$ is just one of the seven.
+The other six are equally sound closed tours, so the construction alone has no
+way to tell which one is his.
 
-그러니 $7\times7$은 이 구성법의 {\it 산물\/}이 아니라 {\it 그것이 자라 나온 바탕\/}
-이다. 커누스가 ``네 마디를 끼워 넣어'' 다음 액자를 얻는다고 한 바로 그 출발점이니,
-여기서는 그의 이동 문자열로 적어 두는 수밖에 없다(``일곱 중 몇째''라고 적으면 짧기야 하겠지만,
-그 번호는 세는 차례에 딸린 값이라 근거가 되지 못한다). \.{frame.gw}이 $n\ge13$을 요구하는
-것도 똑같은 까닭이다.
+So $7\times7$ is not a {\it product} of this construction but {\it the base it
+grew out of}. It is the very starting point from which Knuth says the next frame
+is obtained ``by inserting four of the modules,'' so here there is nothing to do
+but write it down as his move string. (Writing ``the so-and-so-th of seven''
+would be shorter, to be sure, but that number depends on the order of counting
+and is no basis for anything.) It is for exactly the same reason that
+\.{frame.gw} requires $n\ge13$.
 
-@ 위의 일흔과 마흔여덟을 말로만 두지 않고 재어 둔다. 셈이 어긋나면 그 자리에서 멈춘다.
-@<7×7은 왜 이 구성법으로 안 되는지 재어 본다@>=
+@ The seventy and forty-eight above are not left as mere words but measured. If
+the counts disagree, the program stops on the spot.
+@<Measure why $7\times7$ lies outside the construction@>=
 piled := map[edge]bool{}
 for q, f := range xforms(7) {
 	for _, e := range kn55[q] {
 		put(piled, 7, f(e[0][0], e[0][1]), f(e[1][0], e[1][1]))
 	}
 }
-@<겹쳐 쌓인 것이 커누스의 7×7을 품는지 본다@>
+@<Check that the pile contains Knuth's $7\times7$@>
 
-@ @<겹쳐 쌓인 것이 커누스의 7×7을 품는지 본다@>=
+@ @<Check that the pile contains Knuth's $7\times7$@>=
 k7 := edgeSet(tours[0], 7)
 for e := range k7 {
 	if !piled[e] {
-		log.Fatal("7×7의 이음이 매듭 넷 밖에 있다")
+		log.Fatal("an edge of the 7×7 lies outside the four knots")
 	}
 }
 if len(piled) <= len(k7) {
-	log.Fatal("7×7에서 매듭이 포개지지 않았다")
+	log.Fatal("the knots did not overlap on 7×7")
 }
-fmt.Printf("7×7은 구성법 밖: 매듭 넷을 얹으면 이음 %d개가 쌓인다 (필요한 것은 %d개, "+
-	"커누스의 것은 모두 그 안에 있다)\n", len(piled), len(k7))
-@<쌓인 것 안에 닫힌 투어가 몇이나 숨어 있는지 센다@>
+fmt.Printf("7×7 lies outside: four knots pile up %d edges (need %d; "+
+	"all of Knuth's are there)\n", len(piled), len(k7))
+@<Count the closed tours hidden in the pile@>
 
-@ 커누스의 것이 그 일곱에 들어 있는지도 함께 본다. 하나뿐이라면 이동 문자열이 없어도
-$7\times7$이 정해지겠지만, 일곱이니 그렇지 않다.
-@<쌓인 것 안에 닫힌 투어가 몇이나 숨어 있는지 센다@>=
+@ We also check whether Knuth's is among those seven. If there were only one,
+$7\times7$ would be determined even without the move string, but there are
+seven, so it isn't.
+@<Count the closed tours hidden in the pile@>=
 all, single := twoFactors(sortEdges(piled))
 if single < 2 {
-	log.Fatal("7×7 후보가 하나뿐이라면 이동 문자열 없이도 정해진다")
+	log.Fatal("with a single 7×7 candidate, no move string would be needed")
 }
-fmt.Printf("7×7 후보: 차수 2인 부분집합 %d가지, 그중 닫힌 투어 %d가지"+
-	" — 커누스의 것은 그중 하나일 뿐이다\n", all, single)
+fmt.Printf("7×7 candidates: %d subsets of degree 2, %d closed tours"+
+	" -- Knuth's is just one\n", all, single)
 
-@ 함수 |twoFactors|는 이음 목록 안에서 모든 칸이 차수 $2$가 되는 부분집합을 남김없이 세고,
-그중 고리가 하나인 것도 따로 센다. 칸을 차례로 훑으며 그 칸에 붙은 아직 안 정한 이음
-가운데 몇을 고를지 되짚어 본다.
-@<보조...@>=
+@ The function |twoFactors| counts exhaustively the subsets of an edge list in
+which every cell has degree~$2$, and separately counts those among them with a
+single cycle. It scans the cells in order, backtracking over how many of the
+not-yet-decided edges at each cell to choose.
+@<Helper...@>=
 func twoFactors(es []edge) (all, single int) {
 	cs := cellsOf(es)
 	inc := map[cell][]int{}
@@ -597,12 +652,12 @@ func twoFactors(es []edge) (all, single int) {
 	}
 	st, deg := make([]int, len(es)), map[cell]int{}
 	var rec func(int)
-	@<칸 하나를 정하고 다음으로 넘어간다@>
+	@<Settle one cell and move on@>
 	rec(0)
 	return
 }
 
-@ @<칸 하나를 정하고 다음으로 넘어간다@>=
+@ @<Settle one cell and move on@>=
 rec = func(ci int) {
 	if ci == len(cs) {
 		all++
@@ -621,11 +676,12 @@ rec = func(ci int) {
 	if need < 0 || need > len(free) {
 		return
 	}
-	@<자유 이음 가운데 |need|개를 고르는 모든 길을 따라간다@>
+	@<Follow every way of choosing |need| of the free edges@>
 }
 
-@ 부분집합은 비트로 훑는다. 고른 이음의 반대쪽 끝이 차수 $2$를 넘으면 그 길은 접는다.
-@<자유 이음 가운데 |need|개를 고르는 모든 길을 따라간다@>=
+@ Subsets are run through as bit masks. If the far end of a chosen edge goes
+beyond degree~$2$, that path is abandoned.
+@<Follow every way of choosing |need| of the free edges@>=
 for mask := 0; mask < 1<<len(free); mask++ {
 	n := 0
 	for k := range free {
@@ -650,10 +706,10 @@ for mask := 0; mask < 1<<len(free); mask++ {
 	if !bad {
 		rec(ci + 1)
 	}
-	@<고른 것을 도로 물린다@>
+	@<Undo the choice@>
 }
 
-@ @<고른 것을 도로 물린다@>=
+@ @<Undo the choice@>=
 for k, i := range free {
 	if mask>>k&1 == 1 {
 		deg[es[i][0]]--
@@ -662,9 +718,9 @@ for k, i := range free {
 	st[i] = 0
 }
 
-@ 함수 |cellsOf|는 이음에 나온 칸을 차례대로 늘어놓고, |loopCount|는 고른 이음들이 이루는
-고리 수를 센다.
-@<보조...@>=
+@ The function |cellsOf| lists in order the cells that appear in the edges,
+and |loopCount| counts the cycles formed by the chosen edges.
+@<Helper...@>=
 func cellsOf(es []edge) []cell {
 	seen := map[cell]bool{}
 	var out []cell
@@ -683,7 +739,7 @@ func cellsOf(es []edge) []cell {
 	return out
 }
 
-@ @<보조...@>=
+@ @<Helper...@>=
 func loopCount(es []edge, st []int) int {
 	sel := map[edge]bool{}
 	for i, s := range st {
@@ -695,8 +751,9 @@ func loopCount(es []edge, st []int) int {
 	return n
 }
 
-@ 함수 |sortEdges|는 맵을 한 줄로 세운다. 훑는 차례가 늘 같아야 세는 값도 늘 같다.
-@<보조...@>=
+@ The function |sortEdges| puts a map in a line. The order of scanning must
+always be the same for the counts always to be the same.
+@<Helper...@>=
 func sortEdges(es map[edge]bool) []edge {
 	out := make([]edge, 0, len(es))
 	for e := range es {
@@ -706,9 +763,10 @@ func sortEdges(es map[edge]bool) []edge {
 	return out
 }
 
-@ 함수 |loopID|는 고른 이음들이 이루는 고리에 번호를 매기고 그 수를 돌려준다. 차수가 $2$가
-아닌 칸이 있으면 걸음이 막히므로 $-1$로 알린다.
-@<보조...@>=
+@ The function |loopID| numbers the cycles formed by the chosen edges and
+returns how many there are. If some cell does not have degree~$2$, the walk gets
+stuck, so it reports $-1$.
+@<Helper...@>=
 func loopID(es map[edge]bool) (map[cell]int, int) {
 	adj := map[cell][]cell{}
 	for e := range es {
@@ -721,11 +779,11 @@ func loopID(es map[edge]bool) (map[cell]int, int) {
 		}
 	}
 	id, n := map[cell]int{}, 0
-	@<고리를 따라 걸으며 번호를 칠한다@>
+	@<Walk along each cycle, painting numbers@>
 	return id, n
 }
 
-@ @<고리를 따라 걸으며 번호를 칠한다@>=
+@ @<Walk along each cycle, painting numbers@>=
 for s := range adj {
 	if _, ok := id[s]; ok {
 		continue
@@ -745,52 +803,57 @@ for s := range adj {
 	n++
 }
 
-@ @<되지은 액자를 원본과 견준다@>=
+@ @<Compare the rebuilt frames with the originals@>=
 for _, x := range []struct {
 	N int
 	t tour
 }{{31, tours[1]}, {55, tours[2]}} {
 	if !same(rebuild(x.N, kn55), edgeSet(x.t, x.N)) {
-		log.Fatalf("%d×%d를 구성법으로 되지었더니 커누스의 것과 다르다", x.N, x.N)
+		log.Fatalf("rebuilding %d×%d by the construction differs from Knuth's", x.N, x.N)
 	}
 }
 
-@* 겹친 액자를 그린다. 세 투어는 모두 한 중심(원점)에 놓인 두 배 좌표라, 그대로
-겹쳐 그리면 $7$이 $31$ 안에, $31$이 $55$ 안에 든다. 바깥부터 붉게$\cdot$푸르게
-$\cdot$초록으로 칠해 겹을 구분한다. 그림은 {\logo METAPOST}로 그린다.
-@<겹친 액자...@>=
+@* Drawing the nested frames. All three tours are in doubled coordinates
+centered on one point (the origin), so drawn as they are, $7$ falls inside $31$
+and $31$ inside $55$. From the outside in, they are colored red, blue and green
+to tell the layers apart. The picture is drawn with {\logo METAPOST}.
+@<Write the nested frames...@>=
 out, err := os.Create("frames.mp")
 if err != nil {
 	log.Fatal(err)
 }
 w := bufio.NewWriter(out)
-@<머리말과 잔손질 매크로를 쓴다@>
+@<Write the preamble and helper macros@>
 fmt.Fprintln(w, "beginfig(1);")
 for i := len(tours) - 1; i >= 0; i-- {
-	@<투어 하나를 그린다@>
+	@<Draw one tour@>
 }
 fmt.Fprintln(w, "drawoptions();")
 fmt.Fprintln(w, "endfig;")
-@<벽에 걸린 꼴을 그린다@>
+@<Draw the wall-hung version@>
 fmt.Fprintln(w, "end.")
 w.Flush()
 out.Close()
-fmt.Println("겹친 액자 frames.mp를 썼다 (7·31·55, 진짜 닫힌 투어 셋).")
+fmt.Println("Wrote the nested frames to frames.mp (7, 31, 55: three closed tours).")
 
-@ 겹의 색은 |tours|와 같은 순서로 적는다---안쪽 $7$이 초록, $31$이 푸름, 바깥 $55$가
-붉음이다. 바깥부터 그리므로 종이에는 붉은 것이 먼저 깔리고 그 안에 푸름과 초록이 얹힌다.
-@<타입...@>=
+@ The colors of the layers are listed in the same order as |tours|---the inner
+$7$ is green, $31$ blue, and the outer $55$ red. Drawing starts from the outside,
+so red goes down on the paper first, with blue and green on top of it.
+@<Type...@>=
 var colors = []string{"0.5green", "0.65blue", "0.8red"}
 
-@ 그리는 단위. 두 그림이 같은 자를 써야 하니 여기 한 번만 적는다. 한 칸이 두 배
-좌표로 2이니 {\logo METAPOST}에서 한 칸은 |2*u|다.
-@<타입...@>=
+@ The unit of drawing. Both pictures must use the same ruler, so it is written
+here just once. One cell is 2 in doubled coordinates, so in {\logo METAPOST} a
+cell is |2*u|.
+@<Type...@>=
 const u = 1.9
 
-@ 두 배 좌표를 그대로 점으로 삼고, 판의 위가 위로 오도록 $y$를 뒤집는다. 단위는
-$1.9\,$pt라 가장 큰 $55$ 액자(폭 $108$)가 $9\,$cm쯤 된다. 펜과 색은 투어마다
-\.{drawoptions}로 {\it 한 번만\/} 지정하니, \.{draw} 줄에는 경로만 남는다.
-@<투어 하나를 그린다@>=
+@ The doubled coordinates are taken directly as points, with $y$ flipped so
+that the top of the board is at the top. The unit is $1.9\,$pt, so the largest
+frame, $55$ (width $108$), comes to about $9\,$cm. Pen and color are set {\it
+just once} per tour, with \.{drawoptions}, so the \.{draw} lines hold nothing
+but paths.
+@<Draw one tour@>=
 fmt.Fprintf(w, "drawoptions(withpen pencircle scaled .7pt withcolor %s);\n", colors[i])
 for _, e := range tours[i].edges() {
 	fmt.Fprintf(w, "draw (%.1f,%.1f)--(%.1f,%.1f);\n",
@@ -798,51 +861,57 @@ for _, e := range tours[i].edges() {
 		float64(e[1][1])*u, -float64(e[1][0])*u)
 }
 
-@ 그려 놓고 보면 커누스의 \.{KTf.jpg}와 똑같이, 폭 3칸 액자 셋이 이 빠진 곳 없이 서로를
-감싼다---저마다 한 붓에 그린 닫힌 나이트 투어다.
+@ Drawn out, just like Knuth's \.{KTf.jpg}, the three frames three cells wide
+enclose one another without a gap---each a closed knight's tour drawn in a
+single stroke.
 $$
 \saveimageresource height 9cm {frames-1.pdf}\useimageresource\lastsavedimageresourceindex
 $$
-@ 프로그램이 표준 출력에 찍는 것은 이렇다.
+@ This is what the program prints on standard output.
 \medskip
 \begingroup
 \verbatim
- 7×7  액자: 칸  48개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 0개
-31×31 액자: 칸 336개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 3개
-55×55 액자: 칸 624개, 하나의 닫힌 나이트 투어 ✓, 변마다 마디 7개
-모티프 대조: 011-223-110-212-131-222가 knuthMod와 같은 무늬 ✓ (창 안의 이음 102개)
-구성법 대조: 31·55의 모서리 매듭이 같고, 되지은 액자가 원본과 일치 ✓
-재료 지문: 74dc9931 (frame이 찍는 것과 같아야 한다)
-7×7은 구성법 밖: 매듭 넷을 얹으면 이음 70개가 쌓인다 (필요한 것은 48개, 커누스의 것은 모두 그 안에 있다)
-7×7 후보: 차수 2인 부분집합 19가지, 그중 닫힌 투어 7가지 — 커누스의 것은 그중 하나일 뿐이다
-겹친 액자 frames.mp를 썼다 (7·31·55, 진짜 닫힌 투어 셋).
+ 7×7  frame:  48 cells, one closed knight's tour ✓, 0 modules per side
+31×31 frame: 336 cells, one closed knight's tour ✓, 3 modules per side
+55×55 frame: 624 cells, one closed knight's tour ✓, 7 modules per side
+Motif check: 011-223-110-212-131-222 = knuthMod ✓ (102 edges in the window)
+Construction check: knots of 31 and 55 agree, rebuilt frames match ✓
+Material fingerprint: 74dc9931 (must equal the one frame prints)
+7×7 lies outside: four knots pile up 70 edges (need 48; all of Knuth's are there)
+7×7 candidates: 19 subsets of degree 2, 7 closed tours -- Knuth's is just one
+Wrote the nested frames to frames.mp (7, 31, 55: three closed tours).
 !endgroup
 \endgroup
 \medskip
 \noindent
-커누스의 말($7\to31\to55$, 변마다 마디를 더 끼워 넣는다)이 되살린 투어에서 그대로
-드러난다: $31$ 액자는 변마다 마디 셋, $55$ 액자는 일곱---한 단계에 변마다 넷씩
-늘었다. 가장 작은 $7$ 액자는 마디가 통째로 들어설 자리가 없어, 네 모서리가 바로 맞물린
-바탕꼴이다.
+Knuth's words ($7\to31\to55$, inserting more modules on each side) show up
+plainly in the restored tours: the $31$ frame has three modules per side and the
+$55$ frame seven---four more per side in one step. The smallest frame, $7$, has
+no room for a whole module, so it is the base form, with its four corners
+interlocking directly.
 
-변의 길이만 보아도 같은 말이 나온다. $7\to31$도 $31\to55$도 변이 꼭
-$24$칸씩 늘었는데, 이는 여섯 칸짜리 마디 {\it 넷\/}이다---그가 ``inserting {\it four\/}
-of the modules''라 한 그대로다. 그러니 마디 수가 $0\to3\to7$로 나온 것에서 뒤의
-$+4$가 바로 그 넷이고, 앞의 $+3$은 $7$ 액자에 온전한 마디가 하나도 들어서지 못해
-생긴 셈법의 어긋남일 뿐이다.
+The side lengths tell the same story. From $7$ to $31$ and from $31$ to $55$,
+each side grows by exactly $24$ cells, which is {\it four} modules of six
+cells---just as he said, ``inserting {\it four\/} of the modules.'' So in the
+module counts $0\to3\to7$, the latter $+4$ is exactly those four, and the
+former $+3$ is merely an artifact of counting, because not a single whole module
+fits into the $7$ frame.
 
-@* 벽에 걸린 꼴. 위의 그림은 겹을 가리려고 색을 나눈 것이고, 커누스의 사진 속 실물은
-어두운 타일 벽에 흰 실 하나로 걸려 있다. 그 꼴을 한 장 더 그린다. 바탕은 옆 방의
-\.{../celtic/ktknot.mp}에서 |walllook|을 통째로 빌려다 쓴다. 거기 적힌 타일
-빛깔$\cdot$틈$\cdot$테두리는 같은 건물의 벽을 담은 \.{KTg.jpg}에 맞춘 것이라
-\.{KTf.jpg}에도 그대로 어울린다.
+@* The version on the wall. The picture above separates the colors to tell the
+layers apart; the real thing in Knuth's photo hangs as a single white thread on
+a wall of dark tiles. Let's draw one more picture in that form. The background
+borrows |walllook| wholesale from \.{../celtic/ktknot.mp} next door. The tile
+colors, gaps and outlines written there were matched to \.{KTg.jpg}, which shows
+a wall of the same building, so they suit \.{KTf.jpg} as well.
 
-사진을 크게 놓고 보면 타일이 {\it 투어가 밟는 칸에만\/} 깔려 있다. 액자 한가운데의 빈
-곳에는 없다. 가장 작은 $7$ 액자의 한복판 한 칸까지도 비어 있으니 우연이 아니다. 그래서
-판마다 |gridboard|로 통째로 깐 뒤 가운데 구멍을 바탕색으로 도로 덮는다. 바깥부터
-$55\cdot31\cdot7$ 차례로 하면, 앞선 판의 구멍 안에 다음 판이 들어앉아 서로를 지우지
-않는다.
-@<벽에 걸린 꼴을 그린다@>=
+Looking at the photo enlarged, the tiles are laid {\it only on the cells the
+tour visits}. There are none in the empty middle of a frame. Even the single
+cell at the very center of the smallest frame, $7$, is empty, so it is no
+accident. So for each board we lay the whole thing with |gridboard| and then
+cover the hole in the middle with the background color again. Going from the
+outside in, $55\cdot31\cdot7$, each board sits inside the hole of the previous
+one, and none erases another.
+@<Draw the wall-hung version@>=
 fmt.Fprintln(w, "beginfig(2);")
 fmt.Fprintln(w, "walllook; uu := 2u; rim := .05uu; hairw := 2hw*uu; brim := 4;")
 fmt.Fprintln(w, "midboard(55); backdrop(brim);")
@@ -850,23 +919,27 @@ for i := len(tours) - 1; i >= 0; i-- {
 	n := 1 - tours[i].start[0]
 	fmt.Fprintf(w, "midboard(%d); gridboard; hole(%d);\n", n, n-6)
 }
-@<액자 바깥 벽에 타일을 흩뿌린다@>
-@<세 투어를 흰 실로 그린다@>
+@<Scatter tiles on the wall outside the frames@>
+@<Draw the three tours in white thread@>
 fmt.Fprintln(w, "drawoptions();")
 fmt.Fprintln(w, "endfig;")
 
-@ 판의 크기는 출발 칸에서 곧바로 나온다. 두 배 좌표라 $7$ 액자는 $(-6,-6)$에서,
-$31$은 $(-30,-30)$에서, $55$는 $(-54,-54)$에서 떠난다. 곧 $N=1-r_0$이다. 구멍은
-테두리 폭이 늘 3칸이니 $N-6$이고, $7$ 액자에서는 한 칸짜리가 된다.
+@ The size of each board comes straight from its starting cell. In doubled
+coordinates the $7$ frame starts at $(-6,-6)$, $31$ at $(-30,-30)$, and $55$ at
+$(-54,-54)$. That is, $N=1-r_0$. The border is always three cells wide, so the
+hole is $N-6$, which for the $7$ frame becomes a single cell.
 
-체스판 무늬의 위상은 세 판이 저절로 맞는다. |gridboard|는 칸의 명암을 왼쪽 위에서부터
-센 자리로 가리는데, 판 한가운데를 원점으로 놓고 풀어 보면 그 값이 $(X-Y+N-1)$의 홀짝이
-되고, $N$이 셋 다 홀수라 $N-1$이 짝수여서 떨어져 나간다. 남는 것은 $(X-Y)$뿐이니 판
-크기와 무관하다. 그러니 셋을 겹쳐도 타일이 어긋나지 않는다.
+The phases of the checkerboard pattern of the three boards agree by themselves.
+|gridboard| decides the shade of a cell by its position counted from the upper
+left; worked out with the center of the board as origin, this becomes the parity
+of $(X-Y+N-1)$, and since all three $N$ are odd, $N-1$ is even and drops out.
+What remains is just $(X-Y)$, which doesn't depend on the size of the board. So
+the tiles don't clash when the three are nested.
 
-실은 흰색이고 굵기는 |walllook|의 끈 두께를 그대로 쓴다. |hw|가 반폭(칸의 $0.054$
-배)이니 |2hw*uu|가 곧 한 칸의 $0.108$배다. 겹을 색으로 가르지 않으니 그리는 차례는 아무래도 좋다.
-@<세 투어를 흰 실로 그린다@>=
+The thread is white, and its width is just the cord width of |walllook|. |hw|
+is the half-width ($0.054$ of a cell), so |2hw*uu| is $0.108$ of a cell. The
+layers are not told apart by color, so the drawing order doesn't matter.
+@<Draw the three tours in white thread@>=
 fmt.Fprintln(w, "drawoptions(withpen pencircle scaled hairw withcolor hair);")
 for i := len(tours) - 1; i >= 0; i-- {
 	for _, e := range tours[i].edges() {
@@ -876,11 +949,12 @@ for i := len(tours) - 1; i >= 0; i-- {
 	}
 }
 
-@ 머리말에 매크로 둘을 얹는다. |setboard|는 왼쪽 위 칸을 원점에 두니 한가운데로
-옮기는 |midboard|가 필요하고, 구멍을 덮는 |hole|이 필요하다. 단위 |u|도 여기서 한 번만
-적어 두 그림이 같은 자를 쓰게 한다.
-@<머리말과 잔손질 매크로를 쓴다@>=
-fmt.Fprintln(w, `% frames.mp — 커누스의 겹친 나이트 투어 액자 (frames.go가 씀).`)
+@ Two macros go into the preamble. |setboard| puts the upper-left cell at the
+origin, so we need |midboard| to move it to the center, and |hole| to cover the
+hole. The unit |u| is also written here just once, so the two pictures use the
+same ruler.
+@<Write the preamble and helper macros@>=
+fmt.Fprintln(w, `% frames.mp -- Knuth's nested knight's tour frames (written by frames.go).`)
 fmt.Fprintln(w, "input ../celtic/ktknot;")
 fmt.Fprintf(w, "numeric u; u := %g;\n", u)
 fmt.Fprintln(w, `def midboard(expr n) =`)
@@ -892,31 +966,37 @@ fmt.Fprintln(w, `def hole(expr n) =`)
 fmt.Fprintln(w, `  fill unitsquare shifted (-.5,-.5) scaled (n*uu) withcolor slab;`)
 fmt.Fprintln(w, `enddef;`)
 
-@ 마지막으로 액자 바깥 벽이 남았다. 사진의 그곳에는 밝기가 제멋대로인 타일이 흩뿌려져
-있다. 걸개그림이 아니라 그 방 벽의 모자이크이니 무엇을 따라 그런 무늬가 되었는지 알
-길이 없다. 그래서 무늬 대신 {\it 분포\/}를 옮기기로 했다. 벽 타일의 밝기 분포를 정해
-두고, 그 분포에서 난수로 뽑아 칠한다.
+@ Finally, the wall outside the frames is left. In the photo it is strewn with
+tiles of random brightness. It is not part of the hanging but the mosaic of that
+room's wall, so there is no way to know what the pattern follows. So instead of
+the pattern I decided to transfer its {\it distribution}: fix a distribution of
+brightness for the wall tiles, and paint them with random draws from it.
 
-눈여겨볼 것이 둘이다. 첫째, 벽 타일은 판 위의 타일과 {\it 같은 격자\/}에 놓인다.
-둘째, 벽 타일에는 밝은 테두리가 없다. 테두리는 액자가 밟는 칸에만 있다. 그래서
-|gridboard|를 쓰지 않고 타일 하나만 칠하는 |spot|을 따로 두었다.
+Two things deserve attention. First, the wall tiles lie on {\it the same grid}
+as the tiles on the boards. Second, the wall tiles have no light outline; the
+outlines are only on the cells the frames visit. That is why, instead of
+|gridboard|, there is a separate |spot| that paints just one tile.
 
-그런데 밝기를 통째로 한 자루에 담아 뽑았더니 액자 속이 사진보다 붐볐다. 다시 보니
-{\it 액자에 가까울수록 밝다\/}. 액자를 비추는 빛이 둘레 벽에 번진 것이다. 그래서
-액자에서 몇 칸 떨어졌는지에 따라 분포를 따로 두고 그 거리의 분포에서 뽑는다.
+But when I drew the brightness from a single bag, the inside of the frames was
+busier than in the photo. Looking again, {\it the closer to a frame, the
+brighter}: the light on the frames spills onto the wall around them. So there is
+a separate distribution for each distance in cells from the frames, and each
+tile draws from the distribution for its distance.
 
-칸은 저마다 따로 뽑는다. 사진의 얼룩이 정말 그런 것은 아니다. 사진을 크게 놓고 보면
-얼룩이 $2\times2$씩 뭉쳐 있다. 그래서 블록마다 분위수를 나누어 갖게 하고 이웃 블록끼리도
-이따금 물려받게 해 그 뭉침을 흉내 낸 판을 지어 보았다. 그럴듯하리라 여겼는데 막상
-그려 보니 바탕이 뭉개졌다. 이 그림은 $55$칸이 $9\,$cm로 줄어드니 한 칸이
-$1.6\,$mm뿐이고, 그 크기에서 뭉친 얼룩은 결이 아니라 얼룩덜룩한 때로 보인다. 그래서
-도로 물렸다. 사진을 그대로 옮기는 것이 늘 더 나은 그림이 되지는 않는다.
+Each cell draws on its own. That is not really how the blotches in the photo
+are. Seen enlarged, they clump in $2\times2$ blocks. So I tried a version that
+imitates the clumping, with each block sharing a quantile and neighboring blocks
+now and then inheriting from each other. I thought it would look convincing, but
+when drawn, the background turned mushy. In this picture $55$ cells shrink to
+$9\,$cm, so a cell is only $1.6\,$mm, and at that size clumped blotches look not
+like texture but like blotchy grime. So I took it back. Copying the photo
+faithfully doesn't always make a better picture.
 
-난수는 {\logo METAPOST}가 아니라 여기서 씨앗을 박아 뽑는다. 그래야 다시 지어도 같은
-그림이 나온다.
-@<액자 바깥 벽에 타일을 흩뿌린다@>=
+The random numbers are drawn here, with a fixed seed, rather than in {\logo
+METAPOST}. That way rebuilding gives the same picture.
+@<Scatter tiles on the wall outside the frames@>=
 rng := rand.New(rand.NewSource(20260804))
-@<액자에서 몇 칸인지 미리 재 둔다@>
+@<Measure in advance how far each cell is from the frames@>
 for j := -half; j <= half; j++ {
 	for i := -half; i <= half; i++ {
 		if inBand(i, j) {
@@ -926,9 +1006,10 @@ for j := -half; j <= half; j++ {
 	}
 }
 
-@ 거리는 액자가 밟는 칸에서 시작하는 너비 우선 탐색으로 잰다. 액자 사이가 넓어야 아홉
-칸이라 대개 $1$에서 $5$ 사이가 나온다.
-@<액자에서 몇 칸인지 미리 재 둔다@>=
+@ The distance is measured by a breadth-first search starting from the cells
+the frames visit. The gap between frames is at most nine cells, so the values
+mostly lie between $1$ and $5$.
+@<Measure in advance how far each cell is from the frames@>=
 const half = 31
 dist := map[[2]int]int{}
 var queue [][2]int
@@ -954,10 +1035,11 @@ for k := 0; k < len(queue); k++ {
 	}
 }
 
-@ 거리마다의 밝기다. 거리마다 백분위 $0\cdot20\cdot40\cdot60\cdot80\cdot100$에
-해당하는 값을 적었다. 뽑을 때는 이 여섯 점을 이은 꺾은선을 역누적분포로 삼아 그 사이를
-고르게 메운다. 그러면 계단이 드러나지 않는다.
-@<타입...@>=
+@ The brightness for each distance. For each distance, the values at the
+percentiles $0\cdot20\cdot40\cdot60\cdot80\cdot100$ are recorded. When drawing,
+the polyline through these six points serves as the inverse cumulative
+distribution, filling in between them evenly. That way no steps show.
+@<Type...@>=
 var wallShades = [7][6]int{
 	1: {13, 22, 35, 43, 48, 62},
 	2: {12, 21, 27, 33, 36, 48},
@@ -967,9 +1049,9 @@ var wallShades = [7][6]int{
 	6: {12, 18, 21, 23, 26, 35},
 }
 
-@ 거리 |d|에 맞는 백분위 표를 골라, 균등하게 뽑은 분위수가 그 여섯 점 사이 어디에
-떨어지는지를 꺾은선으로 셈한다.
-@<보조...@>=
+@ Pick the percentile table for distance |d|, and compute along the polyline
+where among those six points a uniformly drawn quantile falls.
+@<Helper...@>=
 func wallShade(r *rand.Rand, d int) int {
 	if d < 1 {
 		d = 1
@@ -986,10 +1068,11 @@ func wallShade(r *rand.Rand, d int) int {
 	return int(float64(p[k])*(1-f) + float64(p[k+1])*f + 0.5)
 }
 
-@ 액자 셋이 밟는 칸인지 가린다. 판 한가운데를 원점으로 센 좌표라, 크기 $n$인 액자는
-$|i|\le n/2$이면서 구멍 $|i|\le n/2-3$ 밖인 칸을 밟는다. $n=7$이면 구멍이 한가운데 한
-칸으로 줄어든다.
-@<보조...@>=
+@ Tell whether a cell is visited by the three frames. Coordinates are counted
+from the center of the board, so a frame of size $n$ visits the cells with
+$|i|\le n/2$ that lie outside the hole $|i|\le n/2-3$. For $n=7$ the hole
+shrinks to the single cell in the middle.
+@<Helper...@>=
 func inBand(i, j int) bool {
 	for _, n := range []int{55, 31, 7} {
 		h, in := n/2, n/2-3
@@ -1002,19 +1085,20 @@ func inBand(i, j int) bool {
 	return false
 }
 
-@ 벽 타일 하나. 자리는 |gridboard|가 판 위에 까는 것과 똑같이 잡아 액자 안팎의 타일이
-한 격자에 놓이게 한다. 여백 |brim|도 4칸으로 넓혔다. 사진이 $63$칸 폭이고 판이 $55$칸이니
-둘레로 4칸씩 벽이 보이는 셈이다.
-@<머리말과 잔손질 매크로를 쓴다@>=
+@ One wall tile. Its position is taken exactly as |gridboard| lays tiles on a
+board, so that the tiles inside and outside the frames lie on one grid. The
+margin |brim| is also widened to 4 cells. The photo is $63$ cells wide and the
+board $55$, so 4 cells of wall show all around.
+@<Write the preamble and helper macros@>=
 fmt.Fprintln(w, `def spot(expr i, j, v) =`)
 fmt.Fprintln(w, `  fill tilepath((1-seam)*uu, bevel*uu)`)
 fmt.Fprintln(w, `    shifted ((i-.5+.5seam)*uu, (j-.5+.5seam)*uu)`)
 fmt.Fprintln(w, `    withcolor (v/255)*white;`)
 fmt.Fprintln(w, `enddef;`)
 
-@ 그러면 이렇게 나온다. 커누스의 사진과 견주어 보시라.
+@ And this is what comes out. Compare it with Knuth's photo.
 $$
 \saveimageresource height 9cm {frames-2.pdf}\useimageresource\lastsavedimageresourceindex
 $$
 
-@* 색인.
+@* Index.

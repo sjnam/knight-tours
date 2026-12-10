@@ -25,8 +25,6 @@ that document is surrounded by a frame the program built.
 | Go 1.26 or later | Runs `frame.go` |
 | GWEB (`gtangle`, `gweave`) | Extracts the Go source and the TeX document from the `.gw` file |
 | TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost figures and typesetting |
-| `kotexgweb` | GWEB macros for Korean |
-| Noto CJK fonts | Korean typesetting |
 
 ## Building
 
@@ -36,7 +34,7 @@ make png     # build a separate landscape frame (73×103) and render it as deco-
 make clean   # remove generated files
 ```
 
-This produces the document `frame.pdf` (23 pages) and seven figures (`frame-1.pdf` …
+This produces the document `frame.pdf` (21 pages) and seven figures (`frame-1.pdf` …
 `frame-7.pdf`). `frame-1.pdf` is the frame, and the others are illustrations for the text.
 
 ## Usage
@@ -62,14 +60,12 @@ just fit without crowding each other.
 Running the program creates `framedef.mp` and reports whether the frame really is a single closed
 tour. That file is all it produces, because the frame is the only thing that depends on the size.
 
-The program prints its report in Korean. In English it reads:
-
 ```text
-Frame: 103×73, 1020 edges, corner arrangement 0123 (Knuth's), a single closed knight's tour ✓
+Frame 103×73: 1020 edges, corners 0123 (Knuth's), one closed knight's tour ✓
 Material fingerprint: 74dc9931 (must equal the one frames prints)
 ```
 
-The "corner arrangement" says which knot went in each of the four corners. Knuth's own arrangement
+The corner arrangement (`corners`) says which knot went in each of the four corners. Knuth's own arrangement
 `0123` works as is for many sizes, including the default. For the others, the program picks a
 different one.
 
@@ -203,8 +199,8 @@ At the same size, **Knuth's own frame is reproduced exactly.** The 55×55 frame 
 The neighboring [frames](../frames/) keeps watch over whether these materials are really those of
 his picture. That program removes the modules from Knuth's tours to **extract the corner knots by
 itself**, then computes a fingerprint in the same way. If the two numbers differ, one of the
-programs has gone wrong. Even if `knuthCorners` is damaged, this program may still report "a single
-closed tour ✓" (just not Knuth's), so the fingerprint is the only guard.
+programs has gone wrong. Even if `knuthCorners` is damaged, this program may still report "one closed
+knight's tour ✓" (just not Knuth's), so the fingerprint is the only guard.
 
 ## Files
 

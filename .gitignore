@@ -1,27 +1,27 @@
-# gtangle 생성물
+# gtangle output
 frame.go
 
-# frame.go 생성물
+# frame.go output
 framedef.mp
 
-# mptopdf 생성물
+# mptopdf output
 frame.[0-9]
 frame-[0-9].pdf
 frame.mpx
 
-# frieze/ 생성물 (mptopdf)
+# frieze/ output (mptopdf)
 frieze.[0-9]*
 frieze-[0-9]*.pdf
 frieze.log
 frieze.pdf
 
-# gweave · luatex 생성물
+# gweave and luatex output
 frame.tex
 frame.toc
 frame.log
 frame.pdf
 
-# frames/ 생성물
+# frames/ output
 frames.go
 frames.mp
 frames.[0-9]
@@ -31,12 +31,12 @@ frames.toc
 frames.log
 frames.pdf
 
-# celtic/ 생성물 (mptopdf)
+# celtic/ output (mptopdf)
 ktg.[0-9]*
 ktg-[0-9]*.pdf
 ktg.log
 
-# noncross/ 생성물 (mptopdf)
+# noncross/ output (mptopdf)
 noncross.[0-9]*
 noncross-[0-9]*.pdf
 noncross.log

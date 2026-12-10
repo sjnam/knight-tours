@@ -2,15 +2,17 @@ MPTOPDF ?= mptopdf
 
 .PHONY: frieze-1.pdf png clean
 
-# 그림 파일에 TeX 라벨이 없으니 mptopdf에 통째로 맡긴다. mptopdf가 mpost를 부르고,
-# 나온 그림 파일(frieze.1 ...)을 PDF(frieze-1.pdf ...)로 바꾼다.
+# The figures have no TeX labels, so mptopdf does the whole job: it calls mpost
+# and converts the resulting figures (frieze.1 ...) to PDF (frieze-1.pdf ...).
 frieze-1.pdf: frieze.mp ../celtic/ktknot.mp
 	rm -f frieze.[0-9]*
 	$(MPTOPDF) frieze.mp
 
-# 사진 KTb.jpg를 통째로 흉내 낸 20번을 웹에 올릴 PNG로 굽는다. 회색만 쓰는 그림이라
-# 흑백 8비트면 넉넉하고, -alpha remove가 없으면 배경이 뚫린 채로 나온다. README가 싣는
-# 대표 그림이라 저장소에 넣어 두니, clean이 지우는 frieze-[0-9]*와 겹치지 않는 이름을 쓴다.
+# Bake figure 20, which imitates the whole photo KTb.jpg, into a PNG for the web.
+# The figure uses only grays, so 8-bit grayscale is plenty; without -alpha remove
+# the background comes out transparent. The PNG is the README's showcase and is
+# kept in the repository, so its name must not match frieze-[0-9]*, which clean
+# removes.
 png: long-and-skinny.png
 long-and-skinny.png: frieze-1.pdf
 	magick -density 300 frieze-20.pdf -background black -alpha remove \

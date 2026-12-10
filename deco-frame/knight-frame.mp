@@ -1,56 +1,72 @@
-% knight-frame.mp — 커누스의 별무늬 액자를 세로 h, 가로 w를 받아 그리는 자립 매크로.
+% knight-frame.mp -- a self-contained macro that draws Knuth's star-pattern frame,
+% given its height h and width w.
 %
-% frame.go가 내놓는 framedef.mp은 크기 한 벌을 좌표로 펼쳐 담은 생성물이라 크기를
-% 바꾸려면 Go를 다시 돌려야 한다. 이 파일은 같은 액자를 MetaPost만으로 짓는다.
-% 크기가 그리는 시점에 정해지므로 한 문서에서 여러 크기를 함께 쓸 수 있다.
+% The framedef.mp that frame.go writes is generated output: it spells out the
+% coordinates for one size, so changing the size means running Go again. This
+% file builds the same frame in MetaPost alone. The size is fixed at drawing
+% time, so one document can use several sizes.
 %
 %   input knight-frame;
 %   beginfig(1); frame(103, 73, black, white, .3pt); endfig;
 %
-% h와 w는 저마다 6으로 나눈 나머지가 1이어야 한다. 다만 7은 7x7일 때만 되고 그 밖에는
-% 13 이상이라야 한다 -- 매듭이 모서리에서 여덟 줄을 차지하니 일곱 줄짜리 변에는 넷이
-% 들어설 자리가 없어서다. 7x7은 구성법 밖에 있는 바탕꼴이라 아래에 따로 적어 두었다.
+% Each of h and w must leave a remainder of 1 when divided by 6. But 7 works only
+% for 7x7; otherwise a side must be 13 or more -- a knot takes up eight rows at its
+% corner, so a seven-row side has no room for four of them. 7x7 is a base case
+% outside the construction and is recorded separately below.
 %
-% frame.go가 거르기와 탐색으로 알아내는 것을 여기서는 표에서 꺼내 쓴다. 그래서 이
-% 매크로는 거르기도 중복 제거도 탐색도 없는 곧은 그리기다. 조건에 맞는 어떤 h, w에서도
-% frame.go와 같은 액자가 나오는데, 근거는 넷이다. Nh=6p+1, Nw=6q+1로 둔다.
+% What frame.go finds out by filtering and searching, this file takes from a
+% table. So the macro is straight-line drawing with no filtering, no removal of
+% duplicates and no search. For every admissible h and w it yields the same frame
+% as frame.go, for four reasons. Let Nh=6p+1 and Nw=6q+1.
 %
-% 하나. isBorder는 늘 참이라 쳐내는 이음이 없다. 표만 보면 안다 -- 마디 칸은 행이 최대
-% 2라 r<3이 무조건 참이고, 네 매듭 모두 행이 3 이상인 칸은 열이 최대 2라 c<3이 무조건
-% 참이다. 크기와 무관하다.
+% One. isBorder is always true, so no edge is ever cut. The tables alone show
+% it -- module cells have row at most 2, so r<3 holds unconditionally, and in all
+% four knots the cells with row 3 or more have column at most 2, so c<3 holds
+% unconditionally. This does not depend on the size.
 %
-% 둘. 중복 간선이 없다. 겹침은 매듭-마디, 마디-마디, 매듭-매듭(변이 13칸일 때) 셋뿐이고
-% 셋 다 크기와 무관한 국소 배치다. 나이트 행마가 두 열을 넘지 않고 조각이 정확히 두 열씩
-% 겹치기 때문이다. 그 셋을 다 담는 크기 16개 x 배치 256가지에서 중복 0회.
+% Two. There are no duplicate edges. The only overlaps are knot-module,
+% module-module and knot-knot (when a side has 13 cells), and all three are local
+% configurations independent of the size, because a knight's move spans at most
+% two columns and the pieces overlap by exactly two columns. Over 16 sizes that
+% cover all three x 256 arrangements, there were 0 duplicates.
 %
-% 셋. 통하는 모서리 배치의 집합이 (p mod 4, q mod 4)에만 달렸다. 마디 m개짜리 변은 양 끝
-% 항구를 잇는 짝 무늬 pattern(m)으로 요약되고(내부 고리는 늘 0), 마디를 하나 더 까는 것은
-% 오른쪽 항구에만 붙으므로 pattern(m+1)=G(pattern(m))인 결정적 점화식이다. m=1..9에서
-% pattern(m+4)=pattern(m)이니 귀납으로 m>=1 전부에서 주기가 4다. 변이 6t+1이면 m=t-2라
-% 이것이 곧 p, q의 주기 4다. m=0(변이 13칸)만 귀납 밖인데 그때는 다른 축의 주기가 살아
-% 있고 13x13 하나만 직접 보면 덮인다. 밑수는 p,q=2..10(81개 크기, 나머지류 열여섯 가지
-% 전부)에서 일관했다. 고르는 법(0123 먼저, 안 되면 가장 작은 코드)도 frame.go와 같으므로
-% 고른 배치가 일치한다.
+% Three. The set of corner arrangements that work depends only on
+% (p mod 4, q mod 4). A side with m modules is summed up by the pairing
+% pattern(m) that connects the ports at its two ends (it never has an inner
+% cycle), and laying one more module touches only the right-hand port, so
+% pattern(m+1)=G(pattern(m)) is a deterministic recurrence. For m=1..9,
+% pattern(m+4)=pattern(m), so by induction the period is 4 for all m>=1. A side
+% of 6t+1 has m=t-2, so this is exactly the period 4 in p and q. Only m=0 (a side
+% of 13 cells) lies outside the induction, but then the period in the other axis
+% still holds, and checking 13x13 alone covers it. The base was consistent for
+% p,q=2..10 (81 sizes, all sixteen residue classes). The rule for choosing (0123
+% first, otherwise the smallest code) is also the same as frame.go's, so the
+% chosen arrangements agree.
 %
-% 넷. 배치가 같으면 그리는 간선이 같다. 같은 표, 같은 변환, 같은 오프셋에 거르기도 중복
-% 제거도 없으니 구성상 그렇다. 크기 169개(p,q=2..14)에서 framedef.mp과 EPS 선분 집합을
-% 맞대어 불일치 0.
+% Four. The same arrangement draws the same edges. Same tables, same transforms,
+% same offsets, and no filtering or removal of duplicates, so it holds by
+% construction. For 169 sizes (p,q=2..14) the sets of EPS line segments were
+% compared with framedef.mp, with 0 mismatches.
 %
-% 셋의 귀납은 점화식의 주기를 프로그램으로 확인한 것이고, 둘의 "겹침은 그 셋뿐"은 기하에
-% 대한 논증이다. 손으로 쓴 정리는 아니다.
+% The induction in Three is a check by program of the recurrence's period, and
+% "those three are the only overlaps" in Two is a geometric argument. Neither is a
+% theorem proved by hand.
 %
-% 대신 frame.go가 하던 검산(고리가 하나인지, 재료 지문)은 여기에 없다. 원리와 그 검산은
-% frame.gw에 있고, 이 파일은 거기서 나온 결과를 쓰는 가벼운 판이다.
+% On the other hand, the checks that frame.go makes (whether there is a single
+% cycle, the material fingerprint) are not here. The principles and their checks
+% are in frame.gw; this file is a light version that uses the results.
 %
-% 둘이 실제로 갈리는 데는 한 곳뿐이다. MetaPost의 수 한계가 4096이라 좌표 (N-1)/2*6이
-% 그 안에 들어야 하므로 N이 1365쯤을 넘으면 이 파일은 넘치고 frame.go는 멀쩡하다.
+% There is just one place where the two really part ways. MetaPost's numbers are
+% limited to 4096, and the coordinate (N-1)/2*6 has to fit, so when N exceeds
+% about 1365 this file overflows while frame.go is fine.
 
-numeric uu; uu := 6;   % 한 칸의 크기
+numeric uu; uu := 6;   % the size of one cell
 
 vardef md(expr a, b) = a - b*floor(a/b) enddef;
 
-% 마디 -- 곧은 변을 채우는 주기 여섯 칸 별무늬. 이음 18개.
-% 차수가 모두 2이면 이음 수와 칸 수가 같고, 한 주기가 6x3 = 18칸이라 18이다.
+% The module -- the star pattern of period six that fills a straight side.
+% 18 edges: if every degree is 2 there are as many edges as cells, and one period
+% has 6x3 = 18 cells.
 pair moda[], modb[]; numeric nmod; nmod := 0;
 def m(expr ra, ca, rb, cb) =
   nmod := nmod + 1; moda[nmod] := (ra,ca); modb[nmod] := (rb,cb);
@@ -62,8 +78,10 @@ enddef;
   m(1,4,2,6); m(2,4,1,6); m(0,5,1,7);
   m(0,5,2,6); m(1,5,0,7); m(2,5,0,6);
 
-% 매듭 -- 모서리를 도는 무늬 넷. 저마다 이음 30개이고, 30은 크기와 무관한 상수다.
-% 넷이 서로 같지 않은 것이 핵심이다. 1번과 2번만 같은 꼴이라 실은 세 종류다.
+% The knots -- four patterns that turn the corners. Each has 30 edges, and 30 is a
+% constant independent of the size. The crucial point is that the four are not
+% all the same. Only knots 1 and 2 have the same shape, so there are really three
+% kinds.
 pair kna[][], knb[][]; numeric nkn[], cur;
 def kb(expr j) = cur := j; nkn[j] := 0; enddef;
 def k(expr ra, ca, rb, cb) =
@@ -114,24 +132,30 @@ enddef;
   k(4,1,6,0); k(4,1,6,2); k(4,2,5,0);
   k(5,0,6,2); k(5,1,7,0); k(5,2,7,1);
 
-% 7x7 -- 이 구성법이 자라 나온 바탕꼴. 매듭 하나가 모서리에서 여덟 줄을 차지하니 일곱
-% 줄짜리 판에는 넷이 서로 포개져 들어가지 못한다. 재료가 모자라서가 아니다 -- 매듭 넷을
-% 그대로 얹으면 이음이 70개나 쌓이는데 필요한 것은 48개뿐이고, 커누스의 48개는 그 70개
-% 안에 다 들어 있다. 다만 그중 어느 48개인지를 구성법이 짚어 주지 못한다(차수가 2인
-% 부분집합이 19가지, 그중 닫힌 투어가 일곱 가지다). 자세한 셈은 frames/frames.gw에 있다.
+% 7x7 -- the base case this construction grew out of. A knot takes up eight rows
+% at its corner, so four of them cannot be overlaid on a seven-row board. It is
+% not for lack of material -- laying the four knots as they are piles up 70
+% edges where only 48 are needed, and Knuth's 48 are all among those 70. The
+% construction just can't tell which 48 they are (there are 19 subsets in which
+% every degree is 2, and seven of them are closed tours). The details are counted
+% in frames/frames.gw.
 %
-% 그래서 이것만은 표를 짜 맞추지 않고 커누스가 적어 둔 발자국을 그대로 옮긴다. 판을 도는
-% 나이트의 이동 방향을 0..7로 적은 마흔여덟 글자이고, 48은 폭 3칸 테두리의 칸 수
-% 12*7-36과 맞는다. frames.gw의 문자열과 같은 것인데 거기서는 좌표를 두 배로 써서 걸음마다
-% 두 배씩 나아간다. 여기서는 칸 좌표라 방향을 그대로 더하면 되고, 출발 칸은 (0,0)이다.
+% So for this size alone, instead of assembling tables we copy the footprints
+% Knuth wrote down: forty-eight characters giving the knight's direction of
+% travel, 0..7, as it goes around the board, and 48 matches the number of cells
+% in a border three cells wide, 12*7-36. It is the same string as in frames.gw,
+% but there coordinates are doubled, so each step moves twice as far. Here they
+% are cell coordinates, so we just add the direction, starting at cell (0,0).
 pair jump[];
   jump[0] := (1,2);  jump[1] := (2,1);  jump[2] := (-1,2); jump[3] := (-2,1);
   jump[4] := (1,-2); jump[5] := (2,-1); jump[6] := (-1,-2); jump[7] := (-2,-1);
 string walk; walk := "040573030550737575700346415212657520262750564737";
 
-% 어느 매듭을 어느 모서리에 놓을지. 네 자리를 4진수 한 수에 담았다(0123 -> 228).
-% 커누스의 0123은 p mod 4가 0이나 1일 때만 통한다 -- q와는 무관하다. 배치가 네 모서리를
-% 구별하는데 위아래 변은 Nw, 좌우 변은 Nh를 쓰기 때문이다. 나머지 여덟 경우가 아래 표다.
+% Which knot goes in which corner. The four digits are packed into one base-4
+% number (0123 -> 228). Knuth's 0123 works only when p mod 4 is 0 or 1 -- it does
+% not depend on q, because the arrangement tells the four corners apart, and the
+% top and bottom sides use Nw while the left and right sides use Nh. The other
+% eight cases are in the table below.
 numeric atbl[][];
   atbl[2][0] :=  53;   % 1130
   atbl[2][1] :=  13;   % 1300
@@ -146,8 +170,10 @@ vardef asgcode(expr p, q) =
   if (md(p,4)=0) or (md(p,4)=1): 228 else: atbl[md(p,4)][md(q,4)] fi
 enddef;
 
-% 칸을 (행,열) 짝으로 담으니 네 변으로 옮기는 변환이 조건식 하나로 끝난다.
-% 0 위: c가 오른쪽으로. 1 오른: c가 아래로. 2 아래: c가 왼쪽으로. 3 왼: c가 위로.
+% Cells are stored as (row,column) pairs, so moving them to the four sides takes
+% just one conditional.
+% 0 top: c goes right. 1 right: c goes down. 2 bottom: c goes left. 3 left: c
+% goes up.
 vardef xf(expr i, nh, nw, z) =
   if i=0: z
   elseif i=1: (ypart z, nw-1-xpart z)
@@ -155,12 +181,14 @@ vardef xf(expr i, nh, nw, z) =
   else: (nh-1-ypart z, xpart z) fi
 enddef;
 
-% 칸을 종이 위 점으로. 가운데가 원점이고 행은 아래로 자란다.
+% From a cell to a point on paper. The center is the origin, and rows grow
+% downward.
 vardef pos(expr nh, nw, z) =
   ((ypart z - (nw-1)/2)*uu, -(xpart z - (nh-1)/2)*uu)
 enddef;
 
-% line 선 색, bg 배경색, pw 선 굵기. expr이라 이름 색, RGB 셋, CMYK 넷을 다 받는다.
+% line is the line color, bg the background color, pw the line width. They are
+% expr parameters, so named colors, RGB triples and CMYK quadruples all work.
 def frame(expr h, w, line, bg, pw) =
 begingroup
   save p, q, cd, sl, aa, i, j, off, xr, yr, zc, zn;
@@ -170,7 +198,8 @@ begingroup
   fill (-xr,-yr)--(xr,-yr)--(xr,yr)--(-xr,yr)--cycle withcolor bg;
   drawoptions(withpen pencircle scaled pw withcolor line);
   if (h=7) and (w=7):
-    % 바탕꼴은 발자국을 따라 걷기만 하면 된다. 마지막 걸음이 첫 칸으로 돌아온다.
+    % The base case only has to follow the footprints. The last step returns to
+    % the first cell.
     zc := (0,0);
     for i = 0 upto length(walk)-1:
       zn := zc + jump[scantokens substring (i,i+1) of walk];
@@ -183,8 +212,9 @@ begingroup
     for i = 0 upto 3: aa[i] := md(floor(cd/(4**i)), 4); endfor
     sl[0] := w; sl[1] := h; sl[2] := w; sl[3] := h;
     for i = 0 upto 3:
-      % 변마다 마디를 여섯 칸씩 이어 깔고, 그 끝에 매듭을 얹는다. 변이 짧아
-      % sl[i]-13이 5에 못 미치면 마디는 하나도 깔리지 않는다 -- 13x13이 그렇다.
+      % Along each side lay modules every six cells, then put a knot at the
+      % end. If the side is so short that sl[i]-13 is less than 5, no module is
+      % laid at all -- as in 13x13.
       for off = 5 step 6 until sl[i]-13:
         for j = 1 upto nmod:
           draw pos(h,w,xf(i,h,w,moda[j]+(0,off)))

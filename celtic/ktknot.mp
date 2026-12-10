@@ -1,10 +1,10 @@
-% ktknot.mp — 나이트 투어를 켈트 매듭(Celtic knot)으로 그리는 매크로 패키지.
+% ktknot.mp -- a macro package that draws knight's tours as Celtic knots.
 %
-% 커누스의 Selected Papers on Fun and Games 41장 Celtic Knight's Tours가 밑감이다.
-% 거기 실린 그림들과 그의 사진 https://cs.stanford.edu/~knuth/KTg.jpg에 걸린
-% 걸개그림들을 이 파일 하나로 다시 그린다.
+% It is based on Chapter 41, "Celtic Knight's Tours", of Knuth's Selected Papers
+% on Fun and Games. This one file redraws the figures printed there and the
+% hangings on the wall in his photo https://cs.stanford.edu/~knuth/KTg.jpg.
 %
-% 쓰는 법은 이렇다.
+% It is used like this.
 %
 %   beginfig(1);
 %     walllook;  uu := 22bp;
@@ -12,79 +12,87 @@
 %     showknot(false, true, true);
 %   endfig;
 %
-% K가 방문 순서대로 칸을 하나씩 적고, showknot이 그것을 매듭으로 짜서 놓는다.
-% 인자 셋은 차례로 closed, vert, grid다.
+% K records the cells one at a time in the order visited, and showknot weaves
+% them into a knot and places it. Its three arguments are closed, vert and grid.
 %
-%   closed  닫힌 투어인가. 참이면 마지막 칸에서 첫 칸으로 되돌아온다.
-%   vert    참이면 적은 그대로, 거짓이면 90도 눕혀 놓는다. 투어는 사진 속 걸개그림이
-%           걸린 모습대로 세로로 적으니, 참이 벽 모습이고 거짓이 책 모습이다.
-%   grid    참이면 판의 격자를 함께 깐다.
+%   closed  Is the tour closed? If true, it returns from the last cell to the
+%           first.
+%   vert    If true, place it as written; if false, lay it on its side, turned
+%           90 degrees. Tours are written upright, the way the hangings in the
+%           photo hang, so true is the wall look and false the book look.
+%   grid    If true, lay the board's grid underneath.
 %
-% uu는 K가 칸을 적을 때 곧바로 쓰이니 반드시 newtour보다 먼저 정해야 한다.
+% uu is used by K as soon as a cell is recorded, so it must be set before
+% newtour.
 %
-% 차림새를 부른 뒤에 낱낱을 다시 고쳐도 된다. 차림새가 하는 일은 그저 매개변수를
-% 한꺼번에 정해 주는 것뿐이라, 뒤에 오는 대입이 이긴다. 이를테면 판 둘레의 여백 띠를
-% 두 배로 넓히거나 아예 없애려면 이렇게 한다.
+% After calling a look you may still change individual settings. A look does
+% nothing but set the parameters all at once, so later assignments win. For
+% instance, to double the margin band around the board or to remove it:
 %
-%   walllook;  uu := 22bp;  brim := 1.2;   % 띠를 넓게
-%   walllook;  uu := 22bp;  brim := 0;     % 띠 없이 격자를 가장자리까지
+%   walllook;  uu := 22bp;  brim := 1.2;   % a wider band
+%   walllook;  uu := 22bp;  brim := 0;     % no band, grid out to the edge
 %
-% 끈을 도드라져 보이게 하는 relief와 cast도 이렇게 켠다. 밑값이 0이라 그냥 두면
-% 납작하게 나온다.
+% The same goes for relief and cast, which make the cord stand out. They default
+% to 0, so left alone the knot comes out flat.
 %
 %   paperlook;  uu := 26bp;  relief := 1.1;  cast := .05;
 %
-% 매듭이 되는 까닭은 41장 첫머리에 있다. 평면 위의 닫힌 곡선이 한 점을 두 번 넘게
-% 지나지 않는다면, 만날 때마다 위아래를 번갈아 짤 수 있다. 가우스가 1844년 12월
-% 30일 공책에 증명 없이 적어 둔 사실이다. 그러니 길을 따라가며 만나는 교차점에
-% 위·아래·위·아래를 차례로 매기기만 하면 된다. 같은 교차점을 두 번째로 지날 때
-% 앞서와 반대가 나오는지는 drawknot이 확인해 준다.
+% Why it becomes a knot is explained at the start of Chapter 41. If a closed
+% curve in the plane passes through no point more than twice, it can be woven
+% over and under alternately at every crossing. Gauss wrote this down without
+% proof in his notebook on 30 December 1844. So it is enough to follow the path
+% and mark the crossings over, under, over, under in turn. drawknot checks that
+% the second pass through each crossing gets the opposite of the first.
 %
-% 이 파일은 홀로 선다---바깥에서 input하는 것도, TeX 라벨도 없다.
+% This file stands alone---it inputs nothing and has no TeX labels.
 
-% 끈의 굵기는 사진 속 걸개그림에 맞추어 한 칸의 0.11배쯤을 밑값으로 삼는다.
-numeric uu;   uu   := 22bp;    % 한 칸의 크기
-numeric hw;   hw   := .054;    % 리본 반폭 (칸 단위)
-numeric gap;  gap  := .032;    % 아래 가닥을 위 가닥의 테두리에서 더 물리는 틈
-numeric bulb; bulb := 2.2;     % 열린 투어 끝에 다는 구슬의 반지름 (리본 반폭 배)
-numeric wire; wire := .4bp;    % 테두리 선의 굵기. 0이면 테두리를 안 그린다.
-boolean roundjoin;             % 참이면 꺾이는 자리를 진짜 끈처럼 둥글게 잇고,
-roundjoin := true;             % 거짓이면 마이터로 별 끝처럼 뾰족하게 잇는다.
-numeric bend; bend := 1;       % 둥글게 이을 때 바깥 호의 반지름 (리본 반폭 배). 1이
-                               % 가장 뾰족하고, 키울수록 끝이 뭉툭해진다.
+% The cord width defaults to about 0.11 of a cell, to match the hangings in
+% the photo.
+numeric uu;   uu   := 22bp;    % the size of one cell
+numeric hw;   hw   := .054;    % half-width of the ribbon (in cells)
+numeric gap;  gap  := .032;    % gap from a lower strand to the upper outline
+numeric bulb; bulb := 2.2;     % radius of the beads ending an open tour
+numeric wire; wire := .4bp;    % width of the outline. 0 means no outline.
+boolean roundjoin;             % true: join corners round, like a real cord;
+roundjoin := true;             % false: miter them, pointed like a star.
+numeric bend; bend := 1;       % outer arc radius of round joins (half-widths);
+                               % 1 is the sharpest, larger is blunter.
 
-% 끈을 종이 위에 도드라져 보이게 하는 세 가지. 빛이 어디서 오는지를 lit으로 정하고,
-% relief가 테두리 굵기를 그 빛에 따라 달리하고, cast가 위 가닥의 그림자를 아래 가닥에
-% 드리운다. 둘 다 0이 밑값이라 그냥 두면 예전처럼 납작하게 그린다. 커누스의 책 그림도
-% 납작하다.
-numeric lit;    lit    := 135; % 빛이 오는 쪽 (도). 135면 왼쪽 위에서 비친다.
-numeric relief; relief := 0;   % 빛을 등진 변을 얼마나 굵게 할까 (wire의 배수)
-numeric cast;   cast   := 0;   % 잘린 끝에 드리우는 그림자의 길이 (칸 단위)
-color shade;    shade  := .72white;  % 그림자 빛깔
+% Three things make the cord stand out from the paper. lit says where the light
+% comes from, relief varies the outline width according to that light, and cast
+% throws the shadow of an upper strand onto the strand below. relief and cast
+% default to 0, so left alone the knot is drawn flat as before. The figures in
+% Knuth's book are flat too.
+numeric lit;    lit    := 135; % direction of the light; 135 = upper left
+numeric relief; relief := 0;   % extra width away from the light (x wire)
+numeric cast;   cast   := 0;   % shadow length on a cut end (in cells)
+color shade;    shade  := .72white;  % color of the shadow
 
-color ink;   ink   := black;   % 리본 테두리 빛깔
-color pulp;  pulp  := white;   % 리본 속 빛깔
-color mesh;  mesh  := .78white;% 타일 테두리 빛깔
-color tilea; tilea := white;   % 어두운 칸의 빛깔 (열+행이 짝수)
-color tileb; tileb := white;   % 밝은 칸의 빛깔 (열+행이 홀수)
-color slab;  slab  := white;   % 판 바깥 여백의 빛깔
-color hair;   hair  := black;  % 리본 대신 가는 선 하나로만 그릴 때의 선 빛깔.
-numeric hairw; hairw := .5pt;  % 이 패키지는 안 쓰고, frieze.mp처럼 격자만 빌려다
-                               % 쓰는 그림이 차림새를 따라가게 하려고 둔다.
-numeric brim; brim := .6;      % 판 둘레에 두는 여백 띠의 폭 (칸 단위). 0이면 띠가
-                               % 없어 격자가 그림 가장자리까지 꽉 찬다.
-numeric seam; seam := .08;     % 타일 사이에 두는 틈 (칸 단위)
-numeric bevel; bevel := 0;     % 타일 모서리를 둥글리는 반지름 (칸 단위)
-numeric rim;  rim  := .4bp;    % 타일 테두리 선의 굵기
-numeric tilephase;             % 0이면 왼쪽 위 칸이 어둡고 1이면 밝다. 판이 벽의
-tilephase := 0;                % 타일 위에 어느 위상으로 놓였나에 따라 갈린다.
+color ink;   ink   := black;   % color of the ribbon's outline
+color pulp;  pulp  := white;   % color inside the ribbon
+color mesh;  mesh  := .78white;% color of the tile outlines
+color tilea; tilea := white;   % color of the dark cells (column+row even)
+color tileb; tileb := white;   % color of the light cells (column+row odd)
+color slab;  slab  := white;   % color of the margin around the board
+color hair;   hair  := black;  % color of a thin line in place of a ribbon.
+numeric hairw; hairw := .5pt;  % Unused here; it lets figures that only borrow
+                               % the grid, like frieze.mp, follow the look.
+numeric brim; brim := .6;      % margin band around the board (in cells); with 0
+                               % no band, the grid fills the figure.
+numeric seam; seam := .08;     % gap between tiles (in cells)
+numeric bevel; bevel := 0;     % corner radius of the tiles (in cells)
+numeric rim;  rim  := .4bp;    % width of the tile outlines
+numeric tilephase;             % 0: upper-left cell dark, 1: light. It depends
+tilephase := 0;                % on the board's phase on the wall's tiles.
 
-% 두 가지 차림새. 종이는 커누스의 책에 실린 꼴이라 흰 바탕에 가는 테두리만 있고
-% 꺾이는 자리가 마이터로 길게 뻗어 별처럼 뾰족하다. 벽은 그의 사진 속 걸개그림이라
-% 검은 바탕에 흰 끈이 도드라지고, 진짜 끈이 그렇듯 모서리가 둥글다.
+% Two looks. Paper is the form printed in Knuth's book: a white background with
+% only a thin outline, and corners mitered into long points like stars. Wall is
+% the hangings in his photo: white cord standing out on black, with rounded
+% corners as a real cord has.
 %
-% 벽 쪽 bend는 1.8로 잡았다. 가장 날카로운 자리(36.87도)에서 끈의 끝이 사진 속
-% 걸개그림과 가장 닮아 보이는 값이다. 1.5는 너무 뾰족했고 2.0은 끝이 납작했다.
+% For the wall, bend is 1.8. That is the value at which the tips at the sharpest
+% corners (36.87 degrees) look most like the hangings in the photo. 1.5 was too
+% pointed and 2.0 too flat at the tip.
 def paperlook =
   ink := black; pulp := white; slab := white; mesh := .78white;
   tilea := white; tileb := white; tilephase := 0;
@@ -105,25 +113,27 @@ def walllook =
 enddef;
 
 % ============================================================================
-% 투어 적기
+% Recording a tour
 % ============================================================================
-% 칸 (x,y)는 x가 열, y가 행이고 행은 아래로 자란다. 화면 좌표는 y를 뒤집는다.
+% In cell (x,y), x is the column and y the row, and rows grow downward.
+% Screen coordinates flip y.
 
 numeric tn; pair tv[];
 def newtour = tn := 0; enddef;
 def K(expr x, y) = tv[tn] := (x*uu, -y*uu); tn := tn + 1; enddef;
 
-% 판의 자리는 blo·bhi 둘로 적는다. 이것을 정하는 길이 둘 있다. measureboard는 적어
-% 둔 투어에서 재고, setboard는 열과 행의 수로 곧바로 정한다. backdrop과 gridboard는
-% 둘 다 blo·bhi만 보니, 투어가 없는 그림도 격자를 빌려다 쓸 수 있다. frieze.mp가
-% 그렇게 쓴다. 다만 둘 중 하나를 반드시 먼저 불러야 한다.
+% The board's position is recorded in two points, blo and bhi. There are two
+% ways to set them: measureboard measures the recorded tour, and setboard sets
+% them directly from the number of columns and rows. backdrop and gridboard look
+% only at blo and bhi, so a figure without a tour can borrow the grid too, as
+% frieze.mp does. But one of the two must be called first.
 pair blo, bhi;
 def setboard(expr nc, nr) =
   blo := (-.5uu, -(nr - .5)*uu);
   bhi := ((nc - .5)*uu, .5uu);
 enddef;
 
-% 투어를 다 적은 뒤에 불러야 한다.
+% Call this only after the whole tour has been recorded.
 def measureboard =
   blo := bhi := tv[0];
   for i = 1 upto tn-1:
@@ -133,32 +143,39 @@ def measureboard =
   blo := blo - (.5uu, .5uu); bhi := bhi + (.5uu, .5uu);
 enddef;
 
-% 바탕. mg는 판 둘레로 더 두는 여백이다(칸 단위).
+% The background. mg is the extra margin around the board (in cells).
 def backdrop(expr mg) =
   fill (blo - (mg*uu, mg*uu)) -- (xpart bhi + mg*uu, ypart blo - mg*uu)
     -- (bhi + (mg*uu, mg*uu)) -- (xpart blo - mg*uu, ypart bhi + mg*uu)
     -- cycle withcolor slab;
 enddef;
 
-% 격자. 사진 속 걸개그림처럼 칸마다 조금씩 떨어진 타일로 깔고, 체스판이 그렇듯
-% 명암을 번갈아 준다. 열과 행을 더해 짝수인 칸이 어둡고 홀수인 칸이 밝다. 사진에서
-% 아래로 갈수록 조금씩 밝아지는 것은 조명 탓이라 여기서는 따르지 않았다.
+% The grid. As in the hangings in the photo, it is laid as tiles slightly apart
+% from one another, alternating dark and light as on a chessboard: cells whose
+% column plus row is even are dark, odd ones light. In the photo the tiles grow
+% slightly lighter toward the bottom, but that is the lighting, so it is not
+% followed here.
 %
-% 격자가 눈에 들어오는 까닭은 면의 명암이 아니라 테두리다. 사진 속 타일은 테두리가
-% 면보다도, 틈보다도 훨씬 밝다. 어두운 칸은 면만 놓고 보면 틈과 구별이 안 갈 만큼
-% 어두운데, 그 밝은 테두리 하나로 또렷이 드러난다. 도드라지지 않으면서 눈에 잘 띄는
-% 것이 이 덕이다. 처음에는 테두리를 .22white로 어둡게 두었더니 면에 묻혀 격자가 흐려
-% 보였다. 틈은 꽤 넓게 두고, 네 귀는 아주 조금만 둥글린다(반지름이 한 칸의 0.04배).
-% 그래서 타일을 unitsquare가 아니라 tilepath로 그린다.
+% What makes the grid visible is not the shading of the faces but the outlines.
+% The tiles in the photo have outlines far lighter than the faces, and lighter
+% than the gaps too. Judged by its face alone a dark cell is hard to tell from
+% the gap, yet that one light outline sets it off clearly. That is how it can
+% catch the eye without standing out. At first I made the outline dark,
+% .22white, and it was lost in the faces and the grid looked blurred. The gaps
+% are fairly wide, and the four corners are rounded just a little (radius 0.04
+% of a cell). That is why tiles are drawn with tilepath rather than unitsquare.
 %
-% 그리는 자리는 왼쪽 아래를 원점으로 세지만 칸의 행 번호는 위에서부터 세니, 아래에서
-% cy번째 줄이 곧 위에서 nr-1-cy번째 줄이다. 짝홀을 따질 때 그만큼을 되돌려 놓는다.
-% 어느 쪽이 어두운가는 걸개그림마다 다르다. 벽 전체가 한 장의 타일 판이고 그 위에
-% 판이 놓이는 위상이 저마다여서다. 실제로 왼쪽 맨 위 3x16은 왼쪽 위 칸이 어둡고,
-% 오른쪽 맨 위 6x6은 밝다. 그래서 tilephase로 뒤집을 수 있게 두었다.
+% Drawing positions are counted from the lower left, but cell rows are numbered
+% from the top, so line cy from the bottom is line nr-1-cy from the top. That
+% much is undone when checking parity. Which cells are dark differs from hanging
+% to hanging, because the whole wall is one sheet of tiles and each board sits
+% on it at its own phase. In fact the 3x16 at the top left has a dark upper-left
+% cell, while the 6x6 at the top right has a light one. So tilephase can flip
+% it.
 
-% 타일 하나의 테두리. 한 변이 s이고 네 귀를 반지름 r로 둥글린 네모다. r이 0이면
-% 그냥 네모난 unitsquare로 돌아간다. 사분원은 베지에가 넉넉히 흉내 낸다.
+% The outline of one tile: a square of side s with its four corners rounded to
+% radius r. If r is 0, it falls back to a square unitsquare. Bezier curves
+% imitate the quarter circles well enough.
 vardef tilepath(expr s, r) =
   if r <= 0: unitsquare scaled s
   else:
@@ -184,11 +201,13 @@ def gridboard =
   endgroup
 enddef;
 
-% 매듭 하나를 매개변수대로 놓는다. 바탕·격자·매듭을 한 그림으로 합친 뒤에 돌리는
-% 것이 요령이다. 따로 그리고 돌리면 격자만 제자리에 남는다.
-% 눕혀 놓을 때는 빛도 함께 돌아가 버린다. 그림을 -90도 돌리니 왼쪽 위에서 오던 빛이
-% 오른쪽 위에서 오는 꼴이 된다. 그래서 그리기 전에 lit을 90도 미리 되돌려 둔다.
-% 그래야 세로로 놓든 가로로 놓든 종이 위에서는 늘 왼쪽 위에서 빛이 온다.
+% Place one knot according to the parameters. The trick is to combine
+% background, grid and knot into one picture and then rotate it. Drawn
+% separately and then rotated, the grid alone would stay in place.
+% Laying it on its side turns the light too: rotating the picture by -90 degrees
+% makes light from the upper left come from the upper right. So before drawing,
+% lit is turned back by 90 degrees. That way, upright or on its side, the light
+% on paper always comes from the upper left.
 def showknot(expr closed, vert, grid) =
   begingroup
     save pp, keeplit; picture pp; numeric keeplit;
@@ -206,36 +225,42 @@ def showknot(expr closed, vert, grid) =
 enddef;
 
 % ============================================================================
-% 잔손질
+% Small tools
 % ============================================================================
 
-% 두 직선이 만나는 곳. intersectionpoint는 선분끼리만 보니 넉넉히 늘여 준다.
-% 나이트 투어에서 잇단 두 걸음이 이루는 각은 36.87도, 53.13도, 90도뿐이라 나란한
-% 경우가 없다. 마이터가 언제나 잡힌다는 뜻이다.
+% Where two lines meet. intersectionpoint only looks at segments, so they are
+% extended generously. Two consecutive moves of a knight's tour meet at 36.87,
+% 53.13 or 90 degrees only, never in parallel. So a miter can always be found.
 numeric far; far := 12uu;
 vardef xline(expr p, u, q, v) =
   ((p - far*u) -- (p + far*u)) intersectionpoint ((q - far*v) -- (q + far*v))
 enddef;
 
-% 중심 c, 반지름 r인 원호. 각 aa에서 시계 반대 방향으로 각 bb까지.
+% A circular arc with center c and radius r, counterclockwise from angle aa
+% to angle bb.
 vardef arcpath(expr c, r, aa, bb) =
   save m, k; numeric m, k;
   m := bb; forever: exitif m > aa; m := m + 360; endfor
   (for k = 0 step 6 until m-aa-3: (c + r*dir(aa+k)) .. endfor (c + r*dir m))
 enddef;
 
-% 테두리 한 변의 펜 굵기. n은 그 변이 바깥을 보는 쪽의 단위 법선이다. 빛을 마주보는
-% 변은 wire 그대로 두고 등진 변만 굵힌다. 반대로 마주보는 쪽을 가늘게도 해 보았는데,
-% 그러면 밝은 쪽이 0.2bp도 안 되게 얇아져 인쇄에서 끊길 만해 한쪽으로만 키웠다.
+% The pen width for one side of an outline. n is the unit normal pointing to the
+% outside of that side. Sides facing the light keep wire as is; only the sides
+% away from it get thicker. I tried the opposite as well, thinning the side that
+% faces the light, but then the lit side got thinner than 0.2bp and could break
+% up in print, so only one side grows.
 vardef edgepen(expr n) =
   wire*(1 + relief*.5*(1 - (n dotprod dir lit)))
 enddef;
 
-% 원호를 긋는다. 호 위에서는 바깥 법선이 자리마다 달라지니 6도씩 토막 내어 토막마다
-% 굵기를 새로 잡는다. 중심에서 밖으로 뻗는 방향이 곧 그 자리의 바깥 법선이다.
-% relief가 0이면 어차피 굵기가 한결같으니 arcpath를 통째로 한 번에 긋는다. 토막으로
-% 끊으면 베지에가 직선으로 바뀌어---차이가 반지름의 천분의 일도 안 되기는 하나---
-% 입체감을 끈 그림이 켜기 전 그림과 한 획도 다르지 않기를 바라서다.
+% Stroke a circular arc. Along an arc the outward normal changes from place to
+% place, so the arc is cut into 6-degree pieces, each with its own width. The
+% direction pointing out from the center is the outward normal at that spot.
+% If relief is 0 the width is uniform anyway, so the whole arcpath is stroked
+% at once. Cutting it into pieces would turn the Bezier into straight
+% segments---by less than a thousandth of the radius, to be sure---and I want
+% the figure with relief off to match, stroke for stroke, the figure from before
+% relief existed.
 def drawarc(expr c, r, aa, bb) =
   if relief = 0:
     draw arcpath(c, r, aa, bb) withpen pencircle scaled wire withcolor ink;
@@ -256,17 +281,20 @@ def drawarc(expr c, r, aa, bb) =
 enddef;
 
 % ============================================================================
-% 매듭 짜기
+% Weaving the knot
 % ============================================================================
-% 하는 일은 넷이다.
-%   1. 꼭짓점마다 리본 양옆의 마이터 점을 잡는다.
-%   2. 걸음끼리 만나는 곳을 모두 찾아 걸음마다 거리순으로 줄 세운다.
-%   3. 길을 따라가며 교차점에 위아래를 번갈아 매긴다.
-%   4. 아래로 지나는 자리를 도려내고, 남은 토막마다 리본을 그린다.
+% There are four jobs.
+%   1. Find the miter points on both sides of the ribbon at every vertex.
+%   2. Find every place where moves cross, and sort each move's crossings by
+%      distance.
+%   3. Follow the path, marking the crossings over and under alternately.
+%   4. Cut away the places that pass under, and draw a ribbon for each piece
+%      left.
 %
-% 4번이 요령이다. 도려내고 나면 어떤 토막도 서로 겹치지 않으니 그리는 차례를 따질
-% 일이 없다. 위에서 아래로 덮어 그리는 흔한 수법과 달리 배경이 무엇이든 상관없고,
-% 흰 종이든 검은 벽걸이든 같은 코드로 그려진다.
+% Step 4 is the trick. Once the cuts are made, no two pieces overlap, so the
+% order of drawing doesn't matter. Unlike the usual method of painting from the
+% bottom up, it doesn't care what the background is: white paper or a black
+% wall hanging are drawn by the same code.
 
 def drawknot(expr closed) =
 begingroup
@@ -284,7 +312,7 @@ begingroup
 
   cyc := closed;
   ne := if cyc: tn else: tn - 1 fi;
-  tv[tn] := tv[0];                 % 닫힌 투어가 제자리로 돌아오도록 한 칸 덧붙인다
+  tv[tn] := tv[0];                 % repeat the first cell to close the tour
 
   measuresteps;
   corners;
@@ -306,21 +334,25 @@ def measuresteps =
   endfor
 enddef;
 
-% 걸음마다 리본 양옆의 네 귀퉁이를 잡는다. LA·RA가 걸음이 시작하는 쪽, LB·RB가
-% 끝나는 쪽이다. 먼저 넷 다 걸음에 직각으로 놓고, 꺾이는 자리에서만 고쳐 잡는다.
+% For each move, find the four corners of the ribbon on its two sides. LA and
+% RA are at the end where the move starts, LB and RB where it ends. First all
+% four are set perpendicular to the move; they are adjusted only where it turns.
 %
-% 마이터로 이으면 36.87도로 꺾이는 자리에서 귀퉁이가 반폭의 세 배쯤 뻗어 별 끝처럼
-% 뾰족해진다. 커누스의 책 그림에 보이는 그 긴 뿔이 그것이다. 반대로 진짜 끈은 둥글게
-% 돌아 나간다. 둥글게 이을 때도 안쪽은 마이터로 모으고---그래야 두 리본의 테두리가
-% 한 점에서 만나 안쪽에 군더더기 선이 남지 않는다---바깥쪽만 비워 두었다가 뒤에서
-% 부채꼴로 메운다.
+% With miter joins, at a 36.87-degree turn the corner reaches out about three
+% half-widths, pointed like the tip of a star. Those are the long horns seen in
+% the figures of Knuth's book. A real cord, by contrast, turns round. With round
+% joins the inside is still gathered with a miter---so that the outlines of the
+% two ribbons meet at one point, leaving no stray lines inside---and only the
+% outside is left open, to be filled later with a sector.
 %
-% 바깥 호의 반지름이 bend다(반폭의 배수). bend가 1이면 호가 꼭짓점을 중심으로 도니
-% 리본 끝을 걸음에 직각으로 그냥 두면 되지만, 그보다 크면 호가 두 바깥 선에 닿는
-% 자리가 꼭짓점에서 물러난다. 그만큼 리본도 물러나야 호 밖으로 삐져나오지 않는다.
-% 물러나는 길이가 back이다. 꺾이는 각을 psi라 하면 (bend-1)*hw*uu*tan(psi/2)이고,
-% 걸음 방향이 단위 벡터이니 sin psi가 곧 d, cos psi가 곧 내적이라 tan(psi/2)를
-% |d|/(1+내적)으로 바로 얻는다.
+% The radius of the outer arc is bend (in half-widths). If bend is 1, the arc
+% turns about the vertex and the end of the ribbon can stay perpendicular to the
+% move; if it is larger, the points where the arc touches the two outer lines
+% pull back from the vertex. The ribbon must pull back as much, or it pokes out
+% past the arc. The distance it pulls back is back. If psi is the turning angle,
+% it is (bend-1)*hw*uu*tan(psi/2); since the move directions are unit vectors,
+% sin psi is just d and cos psi the dot product, so tan(psi/2) comes directly
+% as |d|/(1+dot product).
 def corners =
   for k = 0 upto ne-1:
     LA[k] := tv[k]   + hw*uu*nm[k];  RA[k] := tv[k]   - hw*uu*nm[k];
@@ -330,8 +362,8 @@ def corners =
     if cyc or ((i > 0) and (i < tn-1)):
       k := if i > 0: i-1 else: ne-1 fi;
       d := xpart dr[k] * ypart dr[i] - ypart dr[k] * xpart dr[i];
-      if abs(d) > .0001:            % 두 걸음이 나란하면 꺾이지 않으니 그냥 둔다
-        if (d > 0) or (not roundjoin):     % d>0이면 왼쪽으로 꺾으니 안쪽은 왼쪽
+      if abs(d) > .0001:            % two parallel moves don't turn, so leave them
+        if (d > 0) or (not roundjoin):     % d>0 turns left, so the inside is left
           LB[k] := xline(LA[k], dr[k], LA[i], dr[i]);  LA[i] := LB[k];
         fi
         if (d < 0) or (not roundjoin):
@@ -348,18 +380,20 @@ def corners =
   endfor
 enddef;
 
-% 둥글게 이을 때 꺾이는 바깥쪽에 남는 틈을 부채꼴로 메운다. 안쪽 마이터 점까지 닫아
-% 채우니 틈이 생길 여지가 없고, 테두리는 바깥 호만 긋는다. 호의 중심은 리본이 물러난
-% 끝에서 안쪽으로 반지름만큼 들어간 자리다. 그래야 호가 두 바깥 선에 정확히 접한다.
+% With round joins, fill the gap left on the outside of a turn with a sector.
+% It is closed all the way to the inner miter point, so no gap can appear, and
+% only the outer arc is stroked as outline. The center of the arc lies one
+% radius inward from the pulled-back end of the ribbon. That way the arc is
+% exactly tangent to the two outer lines.
 def roundjoins =
   for i = 0 upto tn-1:
     if cyc or ((i > 0) and (i < tn-1)):
       k := if i > 0: i-1 else: ne-1 fi;
       d := xpart dr[k] * ypart dr[i] - ypart dr[k] * xpart dr[i];
       if abs(d) > .0001:
-        if d > 0:                                      % 바깥은 오른쪽
+        if d > 0:                                      % outside is the right
           wedge(RB[k] + bend*hw*uu*nm[k], RB[k], RA[i], LB[k]);
-        else:                                          % 바깥은 왼쪽
+        else:                                          % outside is the left
           wedge(LB[k] - bend*hw*uu*nm[k], LA[i], LB[k], RB[k]);
         fi
       fi
@@ -376,9 +410,9 @@ def wedge(expr c, pa, pb, ip) =
   endgroup
 enddef;
 
-% 걸음 둘이 꼭짓점을 함께 쓰면 건너뛴다. 나이트 걸음은 안쪽에 격자점을 품지
-% 않으니(gcd(1,2)=1) 한 걸음이 다른 걸음의 끝을 꿰뚫는 일은 없다. 그래서 만남은
-% 모두 두 걸음의 속살끼리다.
+% Skip pairs of moves that share a vertex. A knight's move contains no lattice
+% point in its interior (gcd(1,2)=1), so a move never passes through the end of
+% another. So every meeting is between the interiors of two moves.
 def findcrossings =
   nx := 0;
   for k = 0 upto ne-1: xn[k] := 0; endfor
@@ -396,7 +430,7 @@ def findcrossings =
   endfor endfor
 enddef;
 
-% 걸음 k 위의 교차점 c를 거리 s 자리에 끼워 넣는다. 삽입 정렬이다.
+% Insert crossing c on move k at distance s. This is insertion sort.
 def addcross(expr k, s, c) =
   begingroup
     save j; numeric j; j := xn[k];
@@ -409,9 +443,10 @@ def addcross(expr k, s, c) =
   endgroup
 enddef;
 
-% 길을 따라가며 짝수 번째 만남을 위로 올린다. 가우스의 정리 덕에 같은 교차점의 두
-% 번째 만남은 반드시 홀수 번째가 되고, 그래서 위아래가 어긋나지 않는다. 어긋난다면
-% 그 투어는 매듭으로 짜이지 않는다는 뜻이니 소리 내어 알린다.
+% Follow the path and raise every even-numbered meeting. By Gauss's theorem the
+% second meeting at a crossing always comes an odd number of steps later, so
+% over and under never conflict. If they do, the tour cannot be woven into a
+% knot, and we say so out loud.
 def weave =
   seq := 0;
   for k = 0 upto ne-1: for j = 0 upto xn[k]-1:
@@ -421,22 +456,26 @@ def weave =
   endfor endfor
   for c = 0 upto nx-1:
     if cst[c] <> 1:
-      message "! 이 투어는 켈트 매듭으로 짜이지 않는다 (교차점 " & decimal c & ").";
+      message "! This tour cannot be woven into a Celtic knot (crossing " & decimal c & ").";
     fi
   endfor
 enddef;
 
-% 아래로 지나는 가닥을 어디서 끊을지 잰다. 여기가 커누스의 그림을 흉내 내는 데
-% 가장 중요한 대목이다. 걸음에 직각으로 뚝 자르면 안 된다---그러면 비스듬히 만나는
-% 자리에서 끊긴 자국이 위 가닥과 어긋나 어색해진다. 커누스의 그림에서는 아래 가닥의
-% 두 테두리가 저마다 위 가닥의 테두리에 가서 닿는다. 곧 자르는 선이 걸음이 아니라
-% {\it 위 가닥\/}과 나란하다. 그래서 아래 가닥의 왼쪽과 오른쪽이 서로 다른 거리에서
-% 끊기고, 잘린 자국이 비스듬해진다.
+% Measure where to cut a strand that passes under. This is the most important
+% point in imitating Knuth's figures. Cutting straight across, perpendicular to
+% the move, won't do---where strands cross at a slant, the cut would be out of
+% line with the upper strand and look awkward. In Knuth's figures, each of the
+% two outlines of the lower strand runs up to the outline of the upper strand.
+% That is, the cutting line is parallel not to the move but to the {\it upper
+% strand}. So the left and right sides of the lower strand are cut at different
+% distances, and the cut is slanted.
 %
-% 재는 법. 위 가닥 o의 중심선에서 잰 부호 있는 거리를 f라 하면, 아래 가닥 k의 왼쪽
-% 테두리 위 점은 거리 s에서 f = kl + s*den이다. 여기서 den은 dr[k]와 nm[o]의 내적,
-% 곧 sin θ다. 이것이 ±(반폭+틈)이 되는 s를 풀면 된다. 오른쪽 테두리도 마찬가지로
-% kr로 푼다. 그렇게 얻은 네 값이 잘린 자국 두 개의 양 끝이다.
+% How to measure. Let f be the signed distance from the center line of the
+% upper strand o. A point on the left outline of the lower strand k at distance
+% s has f = kl + s*den, where den is the dot product of dr[k] and nm[o], that
+% is, sin theta. Solve for the s at which this is +-(half-width+gap). The right
+% outline is solved the same way with kr. The four values so found are the ends
+% of the two cuts.
 def cutunders =
   for k = 0 upto ne-1: cn[k] := 0; endfor
   for k = 0 upto ne-1: for j = 0 upto xn[k]-1:
@@ -448,13 +487,13 @@ def cutunders =
       kl  := d + hw*uu*(nm[k] dotprod nm[o]);
       kr  := d - hw*uu*(nm[k] dotprod nm[o]);
       hp  := if den > 0: (hw + gap)*uu else: -(hw + gap)*uu fi;
-      sal := (-hp - kl)/den;  sar := (-hp - kr)/den;   % 위 가닥에 들어서는 자리
-      sbl := ( hp - kl)/den;  sbr := ( hp - kr)/den;   % 빠져나오는 자리
-      newcut := true;                        % MetaPost의 and는 앞이 거짓이어도 뒤를
-      if cn[k] > 0:                          % 따지니, 첨자가 -1이 되지 않게 나눠 묻는다
+      sal := (-hp - kl)/den;  sar := (-hp - kr)/den;   % entering the upper strand
+      sbl := ( hp - kl)/den;  sbr := ( hp - kr)/den;   % where it leaves
+      newcut := true;                        % MetaPost's and evaluates both sides,
+      if cn[k] > 0:                          % so ask apart lest the index be -1
         if max(cbL[k][cn[k]-1], cbR[k][cn[k]-1]) >= min(sal, sar):
           if max(sbl, sbr) > max(cbL[k][cn[k]-1], cbR[k][cn[k]-1]):
-            cbL[k][cn[k]-1] := sbl;  cbR[k][cn[k]-1] := sbr;   % 앞자리와 겹치면 잇는다
+            cbL[k][cn[k]-1] := sbl;  cbR[k][cn[k]-1] := sbr;   % merge with an overlapping one
           fi
           newcut := false;
         fi
@@ -481,9 +520,10 @@ def drawribbons =
   endfor
 enddef;
 
-% 걸음 k의 한 토막을 리본으로 그린다. 왼쪽 테두리는 saL에서 sbL까지, 오른쪽은
-% saR에서 sbR까지다. 넷이 따로 노는 덕에 잘린 자국이 비스듬해진다. 끝이 꼭짓점에
-% 닿으면(거리가 0이거나 걸음 길이 이상이면) 앞서 잡아 둔 귀퉁이를 그대로 쓴다.
+% Draw one piece of move k as a ribbon. The left outline runs from saL to sbL,
+% the right from saR to sbR. Because the four are independent, the cut is
+% slanted. If an end reaches a vertex (distance 0, or at least the move's
+% length), the corners found earlier are used as they are.
 def ribbon(expr k, saL, saR, sbL, sbR) =
   begingroup
     save la, lb, ra, rb, cl; pair la, lb, ra, rb; numeric cl;
@@ -504,11 +544,13 @@ def ribbon(expr k, saL, saR, sbL, sbR) =
   endgroup
 enddef;
 
-% 위로 지나는 가닥이 아래 가닥에 드리우는 그림자. 위 가닥이 도려낸 자국은 걸음 하나에
-% 두 군데 생기는데---앞서 지나간 자리와 앞으로 지날 자리---그림자는 그중 한쪽에만
-% 진다. 빛이 lit 쪽에서 오면 그림자는 그 반대쪽으로 지니, 잘린 끝에서 리본이 뻗어
-% 나가는 방향이 -dir lit과 같은 편인 쪽이 그늘에 든다. 자국이 비스듬하므로 그림자도
-% 자국과 나란한 평행사변형으로 깐다. 토막이 짧으면 그 길이의 5분의 2로 줄인다.
+% The shadow an upper strand casts on the lower strand. The upper strand makes
+% two cuts in a move---one where it passed before and one where it will pass
+% later---but the shadow falls on only one of them. With light coming from lit,
+% the shadow falls the other way, so the cut end from which the ribbon runs in
+% the same general direction as -dir lit is in shade. The cut is slanted, so
+% the shadow is laid as a parallelogram parallel to the cut. If the piece is
+% short, the shadow shrinks to two fifths of its length.
 def shadowends(expr k, saL, saR, sbL, sbR, la, ra, lb, rb, cl) =
   if max(saL, saR) > 0:
     if (dr[k] dotprod dir lit) < 0:
@@ -524,16 +566,20 @@ def shadowends(expr k, saL, saR, sbL, sbR, la, ra, lb, rb, cl) =
   fi
 enddef;
 
-% 열린 투어의 두 끝에 구슬을 단다. 구슬은 끝 칸을 중심으로 한 온전한 원이고, 반지름이
-% 리본 반폭의 bulb배라 리본보다 넓다. 그리는 차례가 요령이다---drawknot이 리본보다
-% 먼저 부르니 리본이 구슬을 덮는다. 그래서 구슬의 둘레는 리본 양옆으로 삐져나온
-% 초승달 둘과 끝 너머의 반원으로만 보이고, 실이 구슬 위를 지나 그 끝에 매인 꼴이 된다.
-% 구슬이 실을 덮는 반대 차례로도 그려 보았는데, 그러면 구슬 속과 리본 속이 한 덩이가
-% 되어 어디까지가 실인지 가려지지 않는다.
+% Put beads on the two ends of an open tour. A bead is a full circle centered on
+% the end cell, with a radius bulb times the ribbon's half-width, so it is wider
+% than the ribbon. The order of drawing is the trick---drawknot calls this
+% before the ribbons, so the ribbon covers the bead. So the bead's rim shows
+% only as two crescents sticking out on either side of the ribbon and a half
+% circle past its end, and it looks as if the thread runs over the bead and is
+% tied at the end. I also tried the reverse order, with the bead covering the
+% thread, but then the inside of the bead and of the ribbon merge into one blob
+% and you can't tell where the thread ends.
 %
-% 원을 통째로 그리니 어느 각에서 시작하든 같다. 리본 귀퉁이 pl에서 시작해 한 바퀴
-% 돌면 되고---arcpath는 시작각과 끝각이 같으면 360도를 돈다---두 끝을 가리던 head도
-% 필요 없어졌다.
+% The circle is drawn whole, so it doesn't matter at which angle it starts. It
+% starts at the ribbon corner pl and goes once around---arcpath goes 360 degrees
+% when start and end angles are equal---and head, which used to hide the two
+% ends, is no longer needed.
 def capends =
   bead(tv[0], LA[0]);
   bead(tv[tn-1], LB[ne-1]);
@@ -549,17 +595,21 @@ def bead(expr v, pl) =
   endgroup
 enddef;
 
-% 실이 끝나는 자리를 둥글게 막는다. 리본까지 다 그린 뒤에 긋는다. 이것이 없으면 리본
-% 양옆 테두리가 구슬 속 흰 자리에서 뚝 끊겨, 실이 고리 안에서 풀린 것처럼 보인다.
+% Close off the end of the thread with a round cap. It is stroked after all the
+% ribbons. Without it the outlines on both sides of the ribbon would stop short
+% in the white inside the bead, and the thread would look as if it had come
+% undone inside the loop.
 %
-% 중심이 끝 칸이고 반지름이 리본 반폭이라, 호가 리본의 두 귀퉁이에서 시작해 테두리와
-% 접선으로 이어진다. 밖으로 부푸는 깊이가 반폭 하나뿐이니 반지름이 그 bulb배인 구슬
-% 안에 그대로 들어앉는다. 그래서 호 안쪽을 따로 메울 것이 없다---구슬을 깔 때 이미
-% pulp로 칠해진 자리다.
+% The center is the end cell and the radius is the ribbon's half-width, so the
+% arc starts at the ribbon's two corners and continues the outlines
+% tangentially. It bulges out by only one half-width, so it fits inside the
+% bead, whose radius is bulb times that. So there is nothing to fill inside the
+% arc---that area was already painted pulp when the bead was laid.
 %
-% arcpath가 시계 반대 방향으로 도니 어느 귀퉁이에서 출발하느냐가 안팎을 가른다.
-% 시작 쪽은 LA에서 떠나야 바깥(-dr) 쪽으로 돌고, 끝 쪽은 RB에서 떠나야 바깥(dr)
-% 쪽으로 돈다. 거꾸로 잡으면 반원이 리본 속으로 파고든다.
+% arcpath goes counterclockwise, so which corner it starts from decides inside
+% and outside. At the start it must leave from LA to turn outward (-dr), and at
+% the end it must leave from RB to turn outward (dr). The other way round, the
+% half circle digs into the ribbon.
 def captips =
   if wire > 0:
     drawarc(tv[0], hw*uu,

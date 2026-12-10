@@ -1,106 +1,119 @@
-% frieze.mp — 커누스의 나이트 투어 전시장에 걸린 폭 3칸짜리 띠들.
+% frieze.mp -- the bands three cells wide in Knuth's knight's tour gallery.
 %
-% 두 벌이 들어 있다. 둘 다 폭이 3칸이고 저마다 하나의 닫힌 나이트 투어이며,
-% 길이를 매개변수로 받는다.
+% Two sets are here. All are three cells wide, each is a single closed knight's
+% tour, and each takes its length as a parameter.
 %
-%   lvl_eight_frz (n, vert, grid)   3x(10n+20)   8층 엘리베이터 문 위의 프리즈
-%   lvl_three_lft (n, vert, grid)   3x(4n+16)    KTb.jpg의 왼쪽 띠   (사진은 n=3)
-%   lvl_three_mid (n, vert, grid)   3x(4n+10)    KTb.jpg의 가운데 띠 (사진은 n=4)
-%   lvl_three_rgt (n, vert, grid)   3x(8n+12)    KTb.jpg의 오른쪽 띠 (사진은 n=2)
+%   lvl_eight_frz (n, vert, grid)   3x(10n+20)   frieze above the 8th-floor elevator
+%   lvl_three_lft (n, vert, grid)   3x(4n+16)    left band of KTb.jpg   (photo: n=3)
+%   lvl_three_mid (n, vert, grid)   3x(4n+10)    middle band of KTb.jpg (photo: n=4)
+%   lvl_three_rgt (n, vert, grid)   3x(8n+12)    right band of KTb.jpg  (photo: n=2)
 %
-% 인자는 넷 다 같다.
-%   n     주기 몇 벌인가. 0 이상.
-%   vert  참이면 세로로 세운다. 그리는 좌표는 넷 다 가로로 누운 꼴이라, 참이면
-%         90도 돌린다. KTb.jpg의 띠 셋은 벽에 세로로 걸려 있으니 참이 벽 모습이다.
-%   grid  참이면 격자와 칸을 함께 깐다.
+% All four take the same arguments.
+%   n     How many periods. 0 or more.
+%   vert  If true, stand it upright. All four are drawn lying horizontally, so
+%         true turns them 90 degrees. The three bands of KTb.jpg hang upright on
+%         the wall, so true is the wall look.
+%   grid  If true, lay the grid and cells underneath.
 %
-% 바탕과 선 빛깔은 옆 방의 ../celtic/ktknot.mp에서 차림새 둘을 빌려다 쓴다.
-% paperlook이면 흰 바탕에 검은 가는 선, walllook이면 커누스의 사진 속 벽처럼 어두운
-% 타일 위에 흰 굵은 선이다. 그림마다 beginfig 안에서 고른다.
+% The background and line colors borrow the two looks from ../celtic/ktknot.mp
+% next door. paperlook gives thin black lines on white; walllook gives thick
+% white lines on dark tiles, like the wall in Knuth's photo. Each figure picks
+% one inside its beginfig.
 %
-% 만드는 법:  mptopdf frieze.mp   -> frieze.1 ... (EPS),  frieze-1.pdf ... (PDF)
-% TeX 라벨은 없다. 그래서 mptopdf가 mpost를 어떤 TeX으로 부르든 상관없다.
-%
-% ============================================================================
-% 8층 문 위의 프리즈 (lvl_eight_frz)
-% ============================================================================
-% 같은 8층이라도 엘리베이터 {\it 왼쪽 벽\/}에 있는 것은 겹친 액자(nested frames)라
-% 이것과 다른 무늬다. 폭은 똑같이 3칸이니 헷갈리지 말 일이다.
-%
-% 무늬는 커누스가 적어 둔 모티프 `133-122-011-023-131-110-231-223-001-101'을 그의 책
-% Selected Papers on Fun and Games 42장 Long and Skinny Knight's Tours(p.514)의
-% 규칙으로 풀어 얻었다. 규칙은 3xN 투어를 열 단위로 이어 붙이는 상태 기계로 본다---
-% 열을 하나 더 붙일 때 새 열의 세 칸으로 어떤 이음이 들어오는지를 세 자리 수 abc로
-% 적고, 자리마다 값이 더해진다:
-%
-%   a: +1은 (1,j-2)-(0,j),  +2는 (2,j-1)-(0,j)
-%   b: +1은 (0,j-2)-(1,j),  +2는 (2,j-2)-(1,j)
-%   c: +1은 (0,j-1)-(2,j),  +2는 (1,j-2)-(2,j)
-%
-% 모티프는 가운데를 채울 뿐이고, 고리를 닫는 양 끝 스무 열은 커누스가 적어 두지
-% 않았다. 그래서 같은 규칙 위에서 마감 코드를 탐색해 얻었다. 왼쪽 열 코드는
-% `000-201-133-122-011-023-131-311-200-202', 오른쪽은
-% `133-122-011-023-033-111-211-002-131-333'이다.
-%
-% 마감은 이것 하나가 아니다. 좌우 열 열씩으로 끊으면 7744가지가 나오고 그 전부가
-% 모든 n에 통한다. 커누스가 어느 것을 썼는지는 사진만으로 가리기 어려워 그중 하나를
-% 골랐다. 덧붙여, 이 띠에는 평행이동 말고는 대칭이 없어서(미끄럼반사도 180도 회전도
-% 없다) 좌우 마감이 서로 뒤집힌 꼴인 투어는 아예 존재하지 않는다---7744가지를 모두
-% 확인했다.
+% To build:  mptopdf frieze.mp   -> frieze.1 ... (EPS),  frieze-1.pdf ... (PDF)
+% There are no TeX labels, so it doesn't matter which TeX mptopdf has mpost use.
 %
 % ============================================================================
-% 3층의 띠 셋 (lvl_three_lft, lvl_three_mid, lvl_three_rgt)
+% The frieze above the 8th-floor door (lvl_eight_frz)
 % ============================================================================
-% 원본은 커누스의 사진이다.  https://cs.stanford.edu/~knuth/KTb.jpg
-% 벽에 세로로 나란히 걸린 띠 셋이고, 여기 적은 이음은 그 띠들을 옮긴 것이다. 246칸이
-% 모두 정확히 차수 2이고, 띠마다 고리가 하나뿐이다.
+% On the same 8th floor, the one on the {\it left wall\/} of the elevator is the
+% nested frames, a different pattern from this one. It too is three cells wide,
+% so don't confuse them.
 %
-% 옮겨 적은 것을 커누스의 열 코드로 되옮기니 주기가 드러나, 길이를 매개변수로 받을 수
-% 있게 되었다. 가운데와 오른쪽은 주기를 한 벌만 쓰면 홀짝에 따라 고리가 둘로 갈려서
-% (차수는 다 2인데도) 두 벌을 한 주기로 묶었다. 그래서 가운데의 주기가 4열,
-% 오른쪽이 8열이다.
+% The pattern comes from the motif `133-122-011-023-131-110-231-223-001-101'
+% that Knuth wrote down, decoded by the rules in Chapter 42, "Long and Skinny
+% Knight's Tours" (p.514), of his book Selected Papers on Fun and Games. The
+% rules view a 3xN tour as a state machine that adds one column at a time---
+% each new column is described by a three-digit number abc telling which edges
+% come into its three cells, with values adding up digit by digit:
 %
-% 셋은 서로 다른 투어다. 왼쪽과 오른쪽은 크기가 같은데도 뒤집거나 돌려서 포갤 수
-% 없다. 가운데가 3x26인 것이 반갑다---커누스가 적어 둔 3x(12n+14)의 n=1이 26이다.
+%   a: +1 is (1,j-2)-(0,j),  +2 is (2,j-1)-(0,j)
+%   b: +1 is (0,j-2)-(1,j),  +2 is (2,j-2)-(1,j)
+%   c: +1 is (0,j-1)-(2,j),  +2 is (1,j-2)-(2,j)
 %
-% 이 셋을 벽까지 곁들여 사진 그대로 세운 것이 맨 끝의 20번 그림이다. 그 차림새와 벽
-% 얼룩을 흉내 내는 법은 거기 적어 두었다.
+% The motif only fills the middle; Knuth didn't record the twenty columns at
+% the two ends that close the cycle. So I found end codes by search under the
+% same rules. The left column codes are
+% `000-201-133-122-011-023-131-311-200-202', and the right ones
+% `133-122-011-023-033-111-211-002-131-333'.
+%
+% These are not the only ends. Cut at ten columns on each side, there are 7744,
+% and every one works for all n. The photo alone can't tell which one Knuth
+% used, so I picked one of them. Also, this band has no symmetry other than
+% translation (no glide reflection, no 180-degree rotation), so no tour exists
+% whose left and right ends mirror each other---I checked all 7744.
+%
+% ============================================================================
+% The three bands on the 3rd floor (lvl_three_lft, lvl_three_mid, lvl_three_rgt)
+% ============================================================================
+% The source is Knuth's photo.  https://cs.stanford.edu/~knuth/KTb.jpg
+% Three bands hang upright side by side on a wall, and the edges written here
+% are copied from them. All 246 cells have degree exactly 2, and each band is a
+% single cycle.
+%
+% Translating the transcription back into Knuth's column codes revealed the
+% periods, so the length could become a parameter. For the middle and right
+% bands, a single copy of the period splits the cycle in two depending on parity
+% (even though every degree is 2), so two copies are bundled into one period.
+% That is why the middle band's period is 4 columns and the right band's 8.
+%
+% The three are different tours. The left and right ones are the same size, yet
+% no reflection or rotation makes them coincide. It is pleasing that the middle
+% one is 3x26---26 is n=1 of the 3x(12n+14) that Knuth wrote down.
+%
+% Figure 20 at the very end sets these three up just as in the photo, wall and
+% all. How it imitates the look and the blotches on the wall is written there.
 
-% 바탕은 켈트 매듭 패키지의 것을 그대로 빌려 쓴다. paperlook과 walllook이 정해 주는
-% 대로 칸이 깔리고 선 빛깔이 정해지니, 이 띠들이 옆 방의 걸개그림과 한 살림이 된다.
-% 빌려 쓰는 것은 다섯뿐이다---차림새 둘, 판을 정하는 setboard, 바탕을 까는 backdrop과
-% gridboard. 매듭을 짜는 부분은 손대지 않는다. 이 띠들은 리본이 아니라 가는 선
-% 하나로 그리는 그림이라서다.
+% The background is borrowed as is from the Celtic knot package. Cells are laid
+% and line colors set as paperlook and walllook dictate, so these bands keep
+% house with the hangings next door. Only five things are borrowed---the two
+% looks, setboard to fix the board, and backdrop and gridboard to lay the
+% background. The knot-weaving part is left alone, because these bands are
+% drawn not as ribbons but as single thin lines.
 input ../celtic/ktknot;
 
-paperlook;             % 밑값. 그림마다 beginfig 안에서 다시 고른다.
-uu := 8;               % 한 칸의 크기
+paperlook;             % default; each figure picks again in its beginfig.
+uu := 8;               % the size of one cell
 
-% 이음 하나. 첫 지표가 폭(0..2), 둘째가 길이 방향이다. 행이 아래로 자라야 하니
-% y를 뒤집는다. 그래서 그냥 그리면 가로로 눕는다. 켈트 쪽 K와 같은 셈법이라
-% 판의 자리도 setboard가 잡아 주는 것과 그대로 맞물린다.
+% One edge. The first index runs across (0..2), the second along the length.
+% Rows grow downward, so y is flipped. Drawn as is, the band therefore lies
+% horizontally. The reckoning is the same as K on the Celtic side, so the
+% board's position matches the one setboard sets.
 def e(expr ra, ca, rb, cb) =
   draw (ca*uu, -ra*uu)--(cb*uu, -rb*uu);
 enddef;
 
-% 무늬를 긋는 펜. 차림새가 정해 준다---종이에서는 검은 가는 선, 벽에서는 흰 굵은 선.
+% The pen for the pattern, set by the look---thin black lines on paper, thick
+% white lines on the wall.
 def cordpen = drawoptions(withpen pencircle scaled hairw withcolor hair); enddef;
 
-% 띠 그림 하나를 매개변수대로 놓는다. 넷이 이것을 함께 쓴다.
-%   pp    무늬 그림 (가로로 누운 꼴)
-%   len   판의 길이. 격자를 그 길이에 맞춘다.
-%   vert  참이면 90도 돌려 세운다.
-%   grid  참이면 격자를 함께 깐다.
-% 격자를 무늬와 한 그림으로 합친 뒤에 돌리는 것이 요령이다. 따로 그리고 돌리면
-% 격자만 제자리에 남는다.
+% Place one band figure according to the parameters. All four share it.
+%   pp    the pattern picture (lying horizontally)
+%   len   the board's length; the grid is made to fit it.
+%   vert  if true, turn it 90 degrees to stand upright.
+%   grid  if true, lay the grid underneath.
+% The trick is to combine grid and pattern into one picture and then rotate it.
+% Drawn separately and then rotated, the grid alone would stay in place.
 %
-% 바탕 띠(backdrop)는 격자를 안 깔 때에도 늘 깐다. 벽 차림새에서는 무늬가 흰 선이라
-% 바탕이 없으면 흰 종이에 흰 선이 되어 아무것도 안 보이기 때문이다. 종이 차림새에서는
-% 바탕이 흰색이라 깔아도 티가 안 난다.
+% The background band (backdrop) is always laid, even without the grid. In the
+% wall look the pattern is white lines, so without a background it would be
+% white lines on white paper and nothing would show. In the paper look the
+% background is white, so laying it makes no difference.
 def showband(expr pp, len, vert, grid) =
   begingroup
     save qq; picture qq;
-    drawoptions();   % 무늬를 뜨며 켜 둔 펜을 끈다. 안 그러면 바탕을 덧칠한다.
+    drawoptions();   % turn off the pen left on from the pattern,
+                     % or it would paint over the background.
     qq := image(
       setboard(len, 3);
       backdrop(brim);
@@ -112,12 +125,13 @@ def showband(expr pp, len, vert, grid) =
   endgroup
 enddef;
 
-% ===== 8층 문 위의 프리즈 =====================================================
+% ===== The frieze above the 8th-floor door ==================================
 
-% 한 주기가 더하는 이음 서른. 주기가 열 칸이고 닫힌 투어는 칸마다 이음이 둘이라
-% 이음 수가 곧 칸 수이니 10*3 = 30이다. 열 0..9가 제 몫이고, 10·11열로 삐져나온
-% 이음은 다음 주기 자리에서 만난다.
-% 이름에 숫자를 붙이면 안 된다---MetaPost가 배열 첨자로 읽는다.
+% The thirty edges one period adds. The period is ten columns, and a closed tour
+% has two edges at each cell, so there are as many edges as cells: 10*3 = 30.
+% Columns 0..9 are its own; edges sticking out into columns 10 and 11 meet up in
+% the next period.
+% Names must not end in digits---MetaPost reads them as array subscripts.
 def period =
   e(0,0, 1,2); e(0,1, 2,2); e(1,1, 2,3);
   e(0,2, 2,3); e(0,2, 1,4); e(0,3, 2,4);
@@ -131,7 +145,8 @@ def period =
   e(1,10, 2,8); e(0,11, 1,9); e(1,11, 2,9);
 enddef;
 
-% 왼쪽 마감, 서른네 이음. 열 0..11을 쓰며 뒤쪽 두 열이 첫 주기와 맞물린다.
+% The left end, thirty-four edges. It uses columns 0..11, and the last two mesh
+% with the first period.
 def capleft =
   e(0,0, 2,1); e(0,0, 1,2); e(1,0, 2,2);
   e(1,0, 0,2); e(2,0, 0,1); e(2,0, 1,2);
@@ -147,7 +162,8 @@ def capleft =
   e(2,9, 1,11);
 enddef;
 
-% 오른쪽 마감, 스물여섯 이음. 마지막 주기가 끝난 자리를 원점으로 적었다.
+% The right end, twenty-six edges, written with the end of the last period as
+% origin.
 def capright =
   e(0,10, 1,12); e(0,11, 2,12); e(1,11, 2,13);
   e(2,11, 1,13); e(0,12, 2,13); e(0,12, 1,14);
@@ -160,7 +176,7 @@ def capright =
   e(0,18, 2,19); e(2,18, 0,19);
 enddef;
 
-% 주기 n벌짜리 프리즈. 판은 3x(10n+20)이고 이음은 30n+60 = 3(10n+20)개다.
+% A frieze of n periods. The board is 3x(10n+20), with 30n+60 = 3(10n+20) edges.
 vardef lvl_eight_frzpic(expr n) =
   save fz; picture fz;
   cordpen;
@@ -174,12 +190,13 @@ enddef;
 
 def lvl_eight_frz(expr n, vert, grid) = showband(lvl_eight_frzpic(n), 10n+20, vert, grid); enddef;
 
-% ===== KTb.jpg의 띠 셋 ========================================================
+% ===== The three bands of KTb.jpg ===========================================
 
-% ----- 왼쪽 띠 --- 3x(4n+16), 이음 12n+48개.
-% 벽에 걸린 것은 n=3, 곧 3x28이다.
+% ----- The left band --- 3x(4n+16), 12n+48 edges.
+% The one on the wall is n=3, that is, 3x28.
 
-% 앞 마감. 열 0..7이 제 몫이고 뒤쪽이 첫 주기와 맞물린다.
+% The front end. Columns 0..7 are its own, and the back meshes with the first
+% period.
 def leftcap =
   e(0,0, 1,2); e(0,0, 2,1); e(0,1, 1,3);
   e(0,1, 2,0); e(0,2, 1,0); e(0,2, 2,1);
@@ -191,7 +208,7 @@ def leftcap =
   e(1,6, 2,4); e(1,7, 2,5);
 enddef;
 
-% 주기 4열, 이음 12개 (= 4*3, 여기서도 E=V다).
+% A period of 4 columns, 12 edges (= 4*3; here too E=V).
 def leftper =
   e(0,-1, 1,1); e(0,0, 1,2); e(0,0, 2,1);
   e(0,1, 1,-1); e(0,1, 2,0); e(0,2, 1,0);
@@ -199,7 +216,7 @@ def leftper =
   e(1,1, 2,3); e(1,2, 2,0); e(1,3, 2,1);
 enddef;
 
-% 뒤 마감. 마지막 주기가 끝난 자리를 원점으로 적었다.
+% The back end, written with the end of the last period as origin.
 def leftend =
   e(0,-1, 1,1); e(0,0, 1,2); e(0,0, 2,1);
   e(0,1, 1,-1); e(0,1, 2,0); e(0,2, 1,0);
@@ -224,10 +241,11 @@ enddef;
 
 def lvl_three_lft(expr n, vert, grid) = showband(leftpic(n), 4n+16, vert, grid); enddef;
 
-% ----- 가운데 띠 --- 3x(4n+10), 이음 12n+30개.
-% 벽에 걸린 것은 n=4, 곧 3x26이다.
+% ----- The middle band --- 3x(4n+10), 12n+30 edges.
+% The one on the wall is n=4, that is, 3x26.
 
-% 앞 마감. 열 0..5이 제 몫이고 뒤쪽이 첫 주기와 맞물린다.
+% The front end. Columns 0..5 are its own, and the back meshes with the first
+% period.
 def midcap =
   e(0,0, 1,2); e(0,0, 2,1); e(0,1, 1,3);
   e(0,1, 2,0); e(0,2, 1,0); e(0,2, 2,1);
@@ -237,7 +255,7 @@ def midcap =
   e(1,4, 2,2);
 enddef;
 
-% 주기 4열, 이음 12개 (= 4*3, 여기서도 E=V다).
+% A period of 4 columns, 12 edges (= 4*3; here too E=V).
 def midper =
   e(0,0, 1,-2); e(0,0, 2,1); e(0,1, 1,-1);
   e(0,1, 2,0); e(0,2, 1,0); e(0,2, 2,3);
@@ -245,7 +263,7 @@ def midper =
   e(1,1, 2,-1); e(1,2, 2,0); e(1,3, 2,1);
 enddef;
 
-% 뒤 마감. 마지막 주기가 끝난 자리를 원점으로 적었다.
+% The back end, written with the end of the last period as origin.
 def midend =
   e(0,0, 1,2); e(0,0, 2,-1); e(0,1, 1,-1);
   e(0,1, 1,3); e(0,2, 2,1); e(0,2, 2,3);
@@ -266,10 +284,11 @@ enddef;
 
 def lvl_three_mid(expr n, vert, grid) = showband(midpic(n), 4n+10, vert, grid); enddef;
 
-% ----- 오른쪽 띠 --- 3x(8n+12), 이음 24n+36개.
-% 벽에 걸린 것은 n=2, 곧 3x28이다.
+% ----- The right band --- 3x(8n+12), 24n+36 edges.
+% The one on the wall is n=2, that is, 3x28.
 
-% 앞 마감. 열 0..8이 제 몫이고 뒤쪽이 첫 주기와 맞물린다.
+% The front end. Columns 0..8 are its own, and the back meshes with the first
+% period.
 def rightcap =
   e(0,0, 1,2); e(0,0, 2,1); e(0,1, 1,3);
   e(0,1, 2,0); e(0,2, 1,0); e(0,2, 2,1);
@@ -282,7 +301,7 @@ def rightcap =
   e(1,6, 2,8);
 enddef;
 
-% 주기 8열, 이음 24개 (= 8*3, 여기서도 E=V다).
+% A period of 8 columns, 24 edges (= 8*3; here too E=V).
 def rightper =
   e(0,-1, 2,0); e(0,0, 1,-2); e(0,0, 1,2);
   e(0,1, 1,3); e(0,1, 2,0); e(0,2, 1,0);
@@ -294,7 +313,7 @@ def rightper =
   e(1,4, 2,6); e(1,5, 2,3); e(1,5, 2,7);
 enddef;
 
-% 뒤 마감. 마지막 주기가 끝난 자리를 원점으로 적었다.
+% The back end, written with the end of the last period as origin.
 def rightend =
   e(0,-1, 1,1); e(0,0, 1,-2); e(0,0, 1,2);
   e(0,1, 2,0); e(0,1, 2,2); e(0,2, 1,0);
@@ -314,28 +333,29 @@ enddef;
 
 def lvl_three_rgt(expr n, vert, grid) = showband(rightpic(n), 8n+12, vert, grid); enddef;
 
-% 아홉 그림을 두 차림새로 뽑는다. 1~9가 종이, 11~19가 벽이고 번호의 일의 자리가 서로
-% 같다---1과 11이 같은 그림, 9와 19가 같은 그림이다. 벽 쪽은 uu를 조금 키웠다. 한 칸이
-% 8bp면 타일 사이 틈이 1.4bp밖에 안 되어 칸이 뭉개져 보인다. 사진 KTb.jpg를 통째로
-% 흉내 낸 20번이 그 뒤에 하나 더 붙는다.
+% The nine figures are produced in both looks. 1-9 are paper and 11-19 wall,
+% with matching last digits---1 and 11 are the same figure, as are 9 and 19.
+% The wall versions use a slightly larger uu: with 8bp cells the gap between
+% tiles is only 1.4bp and the cells look smudged. After them comes one more,
+% figure 20, imitating the whole photo KTb.jpg.
 %
-% 차림새를 먼저 부르고 uu를 나중에 정해야 한다. 차림새는 uu를 건드리지 않지만 brim은
-% 다시 정하니, 여백 띠를 손보려면 그것도 차림새 뒤에 두어야 한다.
+% Call the look first and set uu afterwards. The look doesn't touch uu, but it
+% does reset brim, so to adjust the margin band, put that after the look too.
 
-% ----- 종이 -----
-% 8층 프리즈 --- 네 조합.
+% ----- Paper -----
+% The 8th-floor frieze --- four combinations.
 beginfig(1); paperlook; uu := 8; lvl_eight_frz(2, false, false); endfig;
 beginfig(2); paperlook; uu := 8; lvl_eight_frz(2, true,  false); endfig;
 beginfig(3); paperlook; uu := 8; lvl_eight_frz(2, false, true ); endfig;
 beginfig(4); paperlook; uu := 8; lvl_eight_frz(2, true,  true ); endfig;
 
-% 3층의 띠 셋 --- 벽에 걸린 크기.
+% The three bands of the 3rd floor --- at the sizes on the wall.
 beginfig(6); paperlook; uu := 8; lvl_three_lft(3, true, false); endfig;
 beginfig(7); paperlook; uu := 8; lvl_three_mid(4, true, false); endfig;
 beginfig(8); paperlook; uu := 8; lvl_three_rgt(2, true, false); endfig;
 beginfig(9); paperlook; uu := 8; lvl_three_lft(3, false, true); endfig;
 
-% ----- 벽 -----
+% ----- Wall -----
 beginfig(11); walllook; uu := 12; lvl_eight_frz(2, false, false); endfig;
 beginfig(12); walllook; uu := 12; lvl_eight_frz(2, true,  false); endfig;
 beginfig(13); walllook; uu := 12; lvl_eight_frz(2, false, true ); endfig;
@@ -347,44 +367,51 @@ beginfig(18); walllook; uu := 12; lvl_three_rgt(2, true, false); endfig;
 beginfig(19); walllook; uu := 12; lvl_three_lft(3, false, true); endfig;
 
 % ============================================================================
-% 사진 통째로 --- KTb.jpg
+% The whole photo --- KTb.jpg
 % ============================================================================
-% 위의 allthree는 띠 셋을 나란히 세우기만 한 것이라 사이가 넉넉하다. 여기서는
-% 사진 https://cs.stanford.edu/~knuth/KTb.jpg를 통째로 흉내 낸다. 걸린 자리도
-% 벽까지도 사진을 따랐다. 차림새는 이렇게 잡았다.
+% allthree above just stands the three bands side by side, with room to spare.
+% Here we imitate the whole photo https://cs.stanford.edu/~knuth/KTb.jpg,
+% following the photo both in where they hang and in the wall itself. The look
+% is set up like this.
 %
-%   벽 타일 한 칸      걸개 칸의 꼭 반
-%   걸개 타일 사이 틈    한 칸의 0.085
-%   타일 테두리        한 칸의 0.019, .26white
-%   타일 네 귀         모나다 (KTg.jpg는 둥글었다)
-%   끈                한 칸의 0.0285
-%   걸개 타일          체스판처럼 번갈아 .078white와 .137white
-%   벽 바탕            .075white
-%   밝은 벽 타일       .145white
+%   one wall tile         exactly half a hanging cell
+%   gap between tiles     0.085 of a cell
+%   tile outline          0.019 of a cell, .26white
+%   tile corners          square (in KTg.jpg they were round)
+%   cord                  0.0285 of a cell
+%   hanging tiles         alternating .078white and .137white, like a chessboard
+%   wall background       .075white
+%   light wall tiles      .145white
 %
-% 벽 타일이 걸개 칸의 반이라는 것이 이 사진의 열쇠다. 그 덕에 띠 셋이 서로 반 칸씩
-% 어긋나 걸릴 수 있다. 벽칸으로 세면 왼쪽 띠가 0~5열, 가운데가 7~12열, 오른쪽이
-% 14~19열이라 사이가 꼭 한 벽칸씩이다. 세로로는 왼쪽과 오른쪽이 0~55행(28걸개칸),
-% 가운데가 2~53행(26걸개칸)이니 가운데가 위아래로 한 걸개칸씩 들어와 있다.
+% That a wall tile is half a hanging cell is the key to this photo. It lets the
+% three bands hang offset from one another by half a cell. Counted in wall
+% cells, the left band takes columns 0-5, the middle 7-12 and the right 14-19,
+% exactly one wall cell apart. Vertically the left and right take rows 0-55 (28
+% hanging cells) and the middle 2-53 (26 hanging cells), so the middle is set in
+% by one hanging cell at top and bottom.
 %
-% 벽 얼룩은 KTg.jpg의 것과 딴판이다. 거기서는 걸개에서 멀어질수록 어두워지는
-% 연속 분포였는데 여기서는 밝은 것과 어두운 것 두 가지뿐이고, 밝은 쪽이 셋에 둘쯤
-% 된다. 그래서 밝을 확률 0.64로 칸마다 동전을 던진다. 2x2로 뭉치는 기색도 뚜렷하지
-% 않아 KTg 쪽 묶음은 여기 들여오지 않았다.
+% The blotches on the wall are nothing like those of KTg.jpg. There they formed
+% a continuous distribution, darker farther from the hangings; here there are
+% just two kinds, light and dark, and about two in three are light. So we toss a
+% coin for each cell with probability 0.64 of light. There is no clear sign of
+% 2x2 clumping either, so the grouping from KTg was not brought in.
 %
-% 다만 이웃한 밝은 칸 둘은 사진에서 틈 없이 한 덩이가 된다. 그래서 타일마다 네 변을
-% 따로 보아 이웃이 어두울 때만 그쪽으로 틈만큼 물러난다.
+% But in the photo two neighboring light cells merge into one blob with no gap.
+% So each tile looks at its four sides separately and pulls back by the gap only
+% on the sides where the neighbor is dark.
 
-numeric wallcols; wallcols := 20;   % 벽의 크기 (벽칸)
+numeric wallcols; wallcols := 20;   % size of the wall (in wall cells)
 numeric wallrows; wallrows := 56;
-numeric wcell;                      % 벽 타일 한 칸. 걸개 칸의 반이다.
-numeric wseam;  wseam := .32;       % 벽 타일 사이 틈 (벽칸 단위)
-numeric lite;   lite  := .64;       % 밝은 벽 타일이 될 확률
+numeric wcell;                      % one wall tile: half a hanging cell.
+numeric wseam;  wseam := .32;       % gap between wall tiles (in wall cells)
+numeric lite;   lite  := .64;       % probability of a light wall tile
 color wtile;    wtile := .145white;
 
-% 밝은 칸인가. 지표는 둘씩 밀어 놓았다---칸 -1..wallcols를 그리는데 이웃을 물으려면
-% 그 바깥 한 겹까지 있어야 해서다. 바깥 겹도 던져 둔다. 그리지는 않지만 가장자리
-% 칸이 밖으로 이어지는지를 그것이 정한다. 사진의 벽도 사진 밖으로 이어지니 맞다.
+% Is the cell light? The indices are shifted by two---cells -1..wallcols are
+% drawn, and asking about neighbors needs one more layer outside them. The coin
+% is tossed for the outer layer too. It isn't drawn, but it decides whether the
+% edge cells continue outward. The wall in the photo continues past the photo,
+% so that is right.
 boolean wl[][];
 def scatter =
   for i = 0 upto wallcols+3: for j = 0 upto wallrows+3:
@@ -392,7 +419,8 @@ def scatter =
   endfor endfor
 enddef;
 
-% 밝은 벽 타일 하나. 걸개 위의 타일과 달리 밝은 테두리가 없다---사진이 그렇다.
+% One light wall tile. Unlike the tiles on a hanging it has no light
+% outline---that is how the photo looks.
 def wspot(expr i, j) =
   begingroup save a, b, c, e; numeric a, b, c, e;
     a := (i - .5)*wcell; b := (i + .5)*wcell;
@@ -405,8 +433,9 @@ def wspot(expr i, j) =
   endgroup
 enddef;
 
-% 걸개가 차지하는 벽칸을 적어 둔다. 얼룩은 그 자리를 건너뛴다. 걸개 타일 사이에는
-% 틈이 있어서 얼룩을 먼저 뿌리고 덮으면 그 틈으로 얼룩이 비친다.
+% Record the wall cells the hangings occupy, so the blotches skip them. There are
+% gaps between hanging tiles, so if the blotches were scattered first and then
+% covered, they would show through the gaps.
 numeric np; np := 0;
 numeric px[], py[], qx[], qy[];
 def claim(expr X, Y, nc, nr) =
@@ -423,9 +452,10 @@ vardef covered(expr x, y) =
   b
 enddef;
 
-% 띠 하나를 벽칸 (X,Y)를 왼쪽 위로 삼아 건다. showband과 달리 바탕을 깔지 않는다---
-% 바탕은 벽이 통째로 한 번만 깔기 때문이다. 세운 그림은 x로 -1..5벽칸, y로 -1..
-% (2len-1)벽칸을 차지하니 그만큼 옮기면 제자리에 온다.
+% Hang one band with wall cell (X,Y) as its upper left. Unlike showband it lays
+% no background---the wall lays the background just once, as a whole. Standing
+% upright, the figure takes wall cells -1..5 in x and -1..(2len-1) in y, so
+% moving it by that much puts it in place.
 def hangband(expr pp, len, X, Y) =
   begingroup
     save qq; picture qq;
@@ -436,9 +466,10 @@ def hangband(expr pp, len, X, Y) =
   endgroup
 enddef;
 
-% 그리는 차례는 벽 바탕, 얼룩, 띠 셋이다. 난수는 randomseed를 박아 다시 그려도 같은
-% 무늬가 나오게 했다. 여백은 둘레로 한 벽칸씩 두었다---사진은 반 칸쯤에서 잘렸는데,
-% 반 칸으로 두면 가장자리 타일이 잘려 나가 어수선해 보인다.
+% The drawing order is wall background, blotches, then the three bands.
+% randomseed is fixed so that redrawing gives the same pattern. The margin is one
+% wall cell all around---the photo is cut at about half a cell, but at half a
+% cell the edge tiles get cut off and look untidy.
 beginfig(20);
   walllook; drawoptions();
   uu := 24bp; wcell := .5uu;

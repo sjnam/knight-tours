@@ -1,82 +1,98 @@
-% noncross.mp — 커누스의 나이트 투어 전시장 4층에 걸린 비교차 고리들.
+% noncross.mp -- the noncrossing cycles hanging on the 4th floor of Knuth's
+% knight's tour gallery.
 %
-% 4층은 제 길을 한 번도 가로지르지 않는 나이트 고리의 층이다. 그런 고리는 판을 다
-% 덮을 수 없어서, 얼마나 많이 덮을 수 있는가가 문제가 된다. 자세한 이야기는 Selected
-% Papers on Fun and Games 40장에 있다. 이 파일은 거기 걸린 세 걸개를 모두 그린다.
+% The 4th floor is the floor of knight's cycles that never cross their own path.
+% Such a cycle can't cover the whole board, so the question is how much it can
+% cover. The full story is in Chapter 40 of Selected Papers on Fun and Games.
+% This file draws all three hangings there.
 %
-%   showcycle(n, grid)        KTc.jpg  58x58을 한 붓에 도는 고리 하나 (머슨)
-%   showmodules(m, k, grid)   KTe.jpg  열넷짜리 작은 고리를 되풀이해 깐 것
-%   showsmall(k, grid)        KTd.jpg  3x10 .. 10x10 여덟 판의 최적 고리
-%   showallsmall(grid)                 그 여덟을 사진처럼 늘어놓은 것
+%   showcycle(n, grid)        KTc.jpg  one cycle through a 58x58 board (Merson)
+%   showmodules(m, k, grid)   KTe.jpg  small cycles of fourteen, laid repeatedly
+%   showsmall(k, grid)        KTd.jpg  optimal cycles on eight boards, 3x10 .. 10x10
+%   showallsmall(grid)                 those eight laid out as in the photo
 %
 %   input noncross;
 %   beginfig(1); paperlook; uu := 6; showcycle(58, false); endfig;
 %
-% n은 8로 나눈 나머지가 2여야 하고 18 이상이어야 한다. 곧 18, 26, 34, 42, 50, 58,
-% 66, ... 이다. 덮는 칸은 n^2-7n+24개다. n=58이면 2982로 커누스가 적어 둔 수와 맞는다.
+% n must leave a remainder of 2 when divided by 8 and be at least 18: that is,
+% 18, 26, 34, 42, 50, 58, 66, ... The cycle covers n^2-7n+24 cells. For n=58
+% that is 2982, matching the number Knuth recorded.
 %
-% 만드는 법:  mptopdf noncross.mp   -> noncross.1 ... (EPS),  noncross-1.pdf ... (PDF)
-% TeX 라벨은 없다. 그래서 mptopdf가 mpost를 어떤 TeX으로 부르든 상관없다.
-%
-% ============================================================================
-% 안쪽은 한 줄로 끝난다
-% ============================================================================
-% 고리를 옮겨 적고 보니 안쪽 무늬가 놀랄 만큼 단순했다. 평행이동 (1,1)과
-% (1,-1)에 그대로 불변이라---둘이 만드는 격자가 판을 홀짝 두 무리로 가른다---칸의
-% 국소 배치가 r+c의 홀짝 두 가지밖에 없다. 세어 보니 정말 그랬다. 규칙은 이것뿐이다.
-%
-%   r+c가 짝수인 칸마다 (r+1,c+2)와 (r+2,c+1)로 잇는다.
-%
-% 홀수인 칸은 그 반대쪽으로 이으니 같은 이음을 반대편에서 본 것이다. 이 규칙을 판
-% 전체에 깔면 안쪽에서는 커누스의 그림과 어긋남이 하나도 없다.
-%
-% 규칙이 무엇을 만드는지 따라가 보면 재미있다. 짝수 칸 v에서 (1,2)로 갔다가 (-2,-1)로
-% 오고 다시 (1,2)로 가기를 되풀이하니, 한 주기마다 (-1,1)만큼 나아가는 톱니가 된다.
-% 곧 반대각선을 따라 오른쪽 위로 행진하는 지그재그 띠다. 사진에서 눈에 띄는 그 무늬가
-% 이것이다. 띠 하나는 반대각선 r+c=s와 s+3 두 줄에 걸쳐 살고, s가 짝수마다 하나씩 있다.
-% 규칙은 크기와 아무 상관이 없어 어떤 n에서도 그대로 깔린다.
+% To build:  mptopdf noncross.mp   -> noncross.1 ... (EPS),  noncross-1.pdf ... (PDF)
+% There are no TeX labels, so it doesn't matter which TeX mptopdf has mpost use.
 %
 % ============================================================================
-% 어려운 것은 테두리다
+% The interior takes one line
 % ============================================================================
-% 무한한 판이라면 띠들이 끝없이 나아가겠지만 판이 유한하니 저마다 두 끝을 마감해야
-% 하고, 그 마감이 모든 띠를 하나의 고리로 꿰면서 가로지름도 없어야 한다. 머슨의 재주가
-% 거기 있다. 규칙에서 어긋나는 이음은 판 가장자리 네 겹 안에 다 들어 있다.
+% Once the cycle was transcribed, the interior pattern turned out to be
+% astonishingly simple. It is invariant under the translations (1,1) and
+% (1,-1)---the lattice they generate splits the board into two classes by
+% parity---so cells have only two local configurations, by the parity of r+c.
+% Counting confirmed it. The rule is just this.
 %
-% 그 어긋남을 변마다 재어 보니 변을 따라 여덟 칸 주기였고, 양 끝의 몇 칸만 주기 밖의
-% 마감이었다. 마감의 길이는 변마다 다르다---위 변은 앞뒤 4칸씩, 아래 변은 4와 5,
-% 왼 변은 4와 2, 오른 변은 7과 2다. 이 비대칭이 뜻밖이었는데, 실제로 이 고리는 주대각선
-% 뒤집기에 대해 안쪽만 대칭이고 테두리는 위 변과 왼 변의 마감이 확실히 다르다.
+%   From every cell with r+c even, connect to (r+1,c+2) and (r+2,c+1).
 %
-% 그래서 크기를 바꾸는 길이 열린다. 변 하나를 앞 마감 + 주기 여러 벌 + 뒤 마감으로
-% 보고 주기를 늘렸다 줄이면 된다. 주기가 여덟이니 n은 8로 나눈 나머지가 2여야 맞물리고,
-% 마감 둘이 겹치지 않으려면 18 이상이어야 한다. 18부터 106까지 열두 크기를 지어
-% 검산했더니 모두 하나의 비교차 고리였다.
+% Cells with r+c odd connect the opposite way, which is the same edges seen from
+% the other end. Laid over the whole board, this rule disagrees with Knuth's
+% picture nowhere in the interior.
+%
+% It is fun to follow what the rule builds. From an even cell v, go (1,2), come
+% back (-2,-1), go (1,2) again, and so on: a sawtooth advancing by (-1,1) each
+% period. That is, a zigzag band marching up and to the right along an
+% antidiagonal. It is the pattern that catches the eye in the photo. Each band
+% lives on the two antidiagonals r+c=s and s+3, one for each even s. The rule
+% has nothing to do with the size, so it is laid the same for every n.
 %
 % ============================================================================
-% 검산
+% The hard part is the border
 % ============================================================================
-% 옮겨 적은 고리를 처음부터 다시 검산했다.
+% On an infinite board the bands would march on forever, but the board is
+% finite, so each band needs both ends finished off, and the finishing must
+% thread all the bands into one cycle with no crossings. That is where Merson's
+% skill lies. The edges that depart from the rule all lie within four layers of
+% the edge of the board.
 %
-%   1. 이음 2982개가 모두 나이트 행마이고 판 안에 있다.
-%   2. 2982칸이 모두 차수 2이고, 한 붓에 도는 길이가 2982다---고리가 하나다.
-%   3. 서로 가로지르는 이음 쌍이 0이다. 이 층의 정의 그 자체다.
-%   4. 깊은 안쪽에서 규칙과 어긋나는 이음이 0이다.
+% Measuring those departures side by side, they turned out to have period eight
+% along each side, with only a few cells at either end outside the period as
+% end caps. The caps differ in length from side to side---4 cells at both ends
+% of the top side, 4 and 5 on the bottom, 4 and 2 on the left, 7 and 2 on the
+% right. This asymmetry was a surprise, but in fact the cycle is symmetric under
+% reflection in the main diagonal only in its interior; at the border, the caps
+% of the top side and the left side are clearly different.
 %
-% 2982라는 수가 커누스가 적어 둔 것과 같다는 것이 마지막 확인이다.
+% That opens the way to changing the size. View a side as front cap + several
+% copies of the period + back cap, and stretch or shrink the periods. The period
+% is eight, so n must leave remainder 2 mod 8 for things to mesh, and at least
+% 18 for the two caps not to overlap. I built the twelve sizes from 18 to 106 and
+% checked them: each was a single noncrossing cycle.
+%
+% ============================================================================
+% Checks
+% ============================================================================
+% I checked the transcribed cycle again from scratch.
+%
+%   1. All 2982 edges are knight's moves and lie on the board.
+%   2. All 2982 cells have degree 2, and the tour through them has length
+%      2982---there is a single cycle.
+%   3. No pair of edges crosses. That is the very definition of this floor.
+%   4. Deep in the interior, no edge departs from the rule.
+%
+% The final confirmation is that 2982 is the same number Knuth recorded.
 
-% 바탕과 선 빛깔은 켈트 패키지에서 빌려 쓴다. 여기 쓰는 것은 넷뿐이다---차림새 둘,
-% 판을 정하는 setboard, 바탕을 까는 backdrop과 gridboard. 매듭을 짜는 부분은 쓰지
-% 않는다. 비교차 고리는 위아래로 엮일 일이 없어 가는 선 하나로 그리면 되기 때문이다.
+% The background and line colors are borrowed from the Celtic package. Only four
+% things are used---the two looks, setboard to fix the board, and backdrop and
+% gridboard to lay the background. The knot-weaving part is not used: a
+% noncrossing cycle never goes over or under, so a single thin line will do.
 input ../celtic/ktknot;
 
-numeric uu; uu := 6;    % 한 칸의 크기
-numeric nn;             % 판의 크기. showcycle이 정해 준다.
+numeric uu; uu := 6;    % the size of one cell
+numeric nn;             % the size of the board, set by showcycle.
 
 vardef md(expr a, b) = a - b*floor(a/b) enddef;
 
-% 이음 하나는 (r,c,k)로 적는다. k가 0..3이고 저마다 (1,2),(2,1),(1,-2),(2,-1)이다.
-% 넷 다 행이 커지는 쪽이라, 이음마다 행이 작은 쪽 끝에서 꼭 한 번씩만 적힌다.
+% An edge is written (r,c,k), with k in 0..3 standing for (1,2), (2,1), (1,-2),
+% (2,-1). All four go toward larger rows, so each edge is written exactly once,
+% from its end with the smaller row.
 numeric dkr[], dkc[];
   dkr[0] := 1; dkc[0] :=  2;
   dkr[1] := 2; dkc[1] :=  1;
@@ -93,17 +109,18 @@ def setedge(expr r, c, k, v) =
   fi
 enddef;
 
-% ----- 안쪽 규칙 -----------------------------------------------------------
+% ----- The interior rule ---------------------------------------------------
 def layrule =
   for r = 0 upto nn-1: for c = 0 upto nn-1:
     if not odd (r + c): setedge(r, c, 0, true); setedge(r, c, 1, true); fi
   endfor endfor
 enddef;
 
-% ----- 테두리 표 -----------------------------------------------------------
-% 변 넷을 0=위, 1=아래, 2=왼, 3=오른으로 센다. bst와 bcn이 (변,자리)마다 표의
-% 어디서부터 몇 줄인지를 가리키고, 줄마다 ekd(0이면 지움 1이면 넣음), edr, edc,
-% edk가 무늬 한 조각을 적는다. 자리는 변을 따라가는 좌표다.
+% ----- The border tables ---------------------------------------------------
+% The four sides are numbered 0=top, 1=bottom, 2=left, 3=right. bst and bcn
+% tell, for each (side,position), where in the table its lines start and how
+% many there are; each line records one piece of pattern in ekd (0 removes, 1
+% adds), edr, edc and edk. The position is the coordinate along the side.
 numeric bst[][], bcn[][], ekd[], edr[], edc[], edk[], en;
 en := 0;
 def B(expr s, p, i, n) = bst[s][p] := i; bcn[s][p] := n; enddef;
@@ -297,15 +314,18 @@ enddef;
   E(1,0,-1,2); E(1,0,-1,3); E(1,0,0,3); E(0,0,-2,0); E(0,0,-2,1);
   E(0,0,-5,0); E(0,0,-3,0); E(1,0,-1,2);
 
-% 변마다 앞뒤 마감의 길이. 주기가 통하는 구간을 재어 얻었다.
+% The lengths of the front and back caps on each side, found by measuring the
+% stretch where the period holds.
 numeric capa[], capb[];
   capa[0] := 4; capb[0] := 4;
   capa[1] := 4; capb[1] := 5;
   capa[2] := 4; capb[2] := 2;
   capa[3] := 7; capb[3] := 2;
 
-% 크기 n의 자리 p에서 어느 무늬를 쓸까. 절반까지는 앞 끝에서 세고 그 뒤는 뒤 끝에서
-% 센다. 마감 밖은 여덟 칸 주기로 접는다. 표는 58짜리에서 뽑았으니 뒤 끝은 57부터 센다.
+% Which pattern to use at position p for size n. Up to the halfway point, count
+% from the front end; after that, from the back end. Outside the caps, fold by
+% the period of eight cells. The tables were taken from size 58, so the back end
+% is counted from 57.
 vardef srcpos(expr s, p) =
   if p < floor(nn/2):
     if p < capa[s]: p else: capa[s] + md(p - capa[s], 8) fi
@@ -341,11 +361,11 @@ def drawcycle =
   endgroup
 enddef;
 
-% 고리 하나를 놓는다. n은 8로 나눈 나머지가 2이고 18 이상이어야 한다.
-%   grid  참이면 타일 격자를 함께 깐다.
+% Place one cycle. n must leave remainder 2 mod 8 and be at least 18.
+%   grid  if true, lay the tile grid underneath.
 def showcycle(expr n, grid) =
   begingroup
-    boolean on[][][];        % 앞서 그린 것을 지운다
+    boolean on[][][];        % clear what was drawn before
     nn := n;
     drawoptions();
     setboard(nn, nn);
@@ -359,27 +379,30 @@ def showcycle(expr n, grid) =
 enddef;
 
 % ============================================================================
-% 옆에 걸린 것 --- KTe.jpg의 되풀이 무늬
+% The one hanging beside it --- the repeating pattern of KTe.jpg
 % ============================================================================
-% 같은 4층에 세로로 긴 걸개가 하나 더 있다(https://cs.stanford.edu/~knuth/KTe.jpg).
-% 머슨의 것과 달리 이것은 하나의 큰 고리가 아니다. 들여다보면 61x14 판 위에 열넷짜리
-% 작은 고리가 서른셋 놓여 있고, 서른셋이 모두 같은 무늬의 평행이동이다.
-% 놓인 자리는 세로 다섯 칸, 가로 네 칸 간격의 격자다.
+% The same 4th floor has another tall hanging
+% (https://cs.stanford.edu/~knuth/KTe.jpg). Unlike Merson's, it is not one big
+% cycle. Look closely and you see thirty-three small cycles of fourteen on a
+% 61x14 board, all thirty-three translates of the same pattern, placed on a
+% lattice with spacing five cells down and four across.
 %
-% 무늬 하나는 열네 칸을 도는 닫힌 나이트 고리이고 제 길을 가로지르지 않는다. 폭이
-% 여섯 칸인데 세로로는 열한 칸에 걸쳐 있어, 세로 간격 다섯보다 훨씬 길다. 곧 이웃한
-% 무늬들의 자리가 서로 깊이 물려 들어간다. 그런데도 어느 두 이음이 가로지르지 않으니
-% 이것이 이 무늬의 요령이다---나이트가 제 상자 밖으로 나다녀도 옆 상자를 건드리지
-% 않는다. 커누스는 이 방식을 모듈을 되풀이해 까는 것으로 적어 두었다.
-% 이음 462개가 모두 차수 2이고 가로지르는 쌍이 0이다.
+% Each pattern is a closed knight's cycle through fourteen cells that doesn't
+% cross itself. It is six cells wide but spans eleven cells vertically, far more
+% than the vertical spacing of five. So neighboring patterns interlock deeply.
+% Yet no two edges cross, and that is the trick of this pattern---the knight
+% roams outside its own box without touching the next one. Knuth described this
+% as laying a module repeatedly.
+% All 462 cells have degree 2, and no pair of edges crosses.
 
-numeric mr, mc;   % 지금 놓는 무늬의 왼쪽 위 칸
+numeric mr, mc;   % upper-left cell of the pattern being placed
 
 def me(expr ra, ca, rb, cb) =
   draw ((mc + ca)*uu, -(mr + ra)*uu) -- ((mc + cb)*uu, -(mr + rb)*uu);
 enddef;
 
-% 무늬 한 벌. 이음 열넷이 곧 칸 열넷이다---닫힌 고리는 칸마다 이음이 둘이니까.
+% One copy of the pattern. Fourteen edges are fourteen cells---a closed cycle
+% has two edges at each cell.
 def modknot =
   me(0,0, 2,-1);  me(0,0, 2,1);   me(2,-1, 3,1);
   me(2,1, 4,2);   me(3,1, 5,2);   me(4,0, 5,2);
@@ -388,8 +411,9 @@ def modknot =
   me(8,2, 10,3);  me(8,4, 10,3);
 enddef;
 
-% 무늬를 세로 m벌, 가로 k벌 깐다. 판은 (5m+6)x(4k+2)가 된다---무늬가 세로로 열한 칸,
-% 가로로 여섯 칸에 걸치고 간격이 다섯과 넷이기 때문이다. 사진 속 걸개는 m=11, k=3이다.
+% Lay the pattern m times down and k times across. The board becomes
+% (5m+6)x(4k+2)---the pattern spans eleven cells down and six across, with
+% spacings of five and four. The hanging in the photo has m=11, k=3.
 def showmodules(expr m, k, grid) =
   begingroup save i, j; numeric i, j;
     drawoptions();
@@ -405,32 +429,32 @@ def showmodules(expr m, k, grid) =
 enddef;
 
 % ============================================================================
-% 엘리베이터 옆 --- KTd.jpg의 걸개 여덟
+% Beside the elevator --- the eight hangings of KTd.jpg
 % ============================================================================
-% 같은 4층에 작은 걸개 여덟이 세로로 나란히 걸려 있다
-% (https://cs.stanford.edu/~knuth/KTd.jpg). 위에서부터 3x10, 4x10, ..., 10x10이고
-% 저마다 그 판에서 가장 긴 비교차 고리다. 커누스는 이런 고리의 최적해를 도슨(Thomas
-% Rayner Dawson)과 파울리(Wolfgang Pauly)가 1931년에 8x8에서 찾았고, 그 최적성이
-% 1968년에야 기계로 확인되었다고 적어 두었다.
+% On the same 4th floor, eight small hangings hang one above another
+% (https://cs.stanford.edu/~knuth/KTd.jpg). From the top they are 3x10, 4x10,
+% ..., 10x10, each the longest noncrossing cycle on its board. Knuth notes that
+% Thomas Rayner Dawson and Wolfgang Pauly found the optimum for 8x8 in 1931, and
+% that its optimality was confirmed by machine only in 1968.
 %
-% 여덟 다 차수가 모두 2이고, 한 붓에 돌며, 가로지르는 이음 쌍이 0이다. 이음 수는
-% 차례로 10, 16, 22, 28, 36, 42, 50, 54다. 닫힌 나이트 고리는 이음마다 칸 빛깔이
-% 바뀌니 길이가 반드시 짝수다.
+% In all eight every degree is 2, each runs as a single tour, and no pair of
+% edges crosses. They have 10, 16, 22, 28, 36, 42, 50 and 54 edges. A closed
+% knight's cycle changes cell color at every edge, so its length is always even.
 
-def smalla =   % 3x10, 이음 10개
+def smalla =   % 3x10, 10 edges
   me(0,1, 1,3); me(0,1, 2,0); me(0,5, 1,3); me(0,5, 1,7);
   me(0,9, 1,7); me(0,9, 2,8); me(1,2, 2,0); me(1,2, 2,4);
   me(1,6, 2,4); me(1,6, 2,8);
 enddef;
 
-def smallb =   % 4x10, 이음 16개
+def smallb =   % 4x10, 16 edges
   me(0,0, 1,2); me(0,0, 2,1); me(0,4, 1,2); me(0,4, 2,3);
   me(0,7, 1,5); me(0,7, 2,6); me(1,3, 2,1); me(1,3, 3,2);
   me(1,5, 2,3); me(1,6, 2,4); me(1,6, 3,5); me(1,8, 2,6);
   me(1,8, 3,9); me(2,4, 3,2); me(2,7, 3,5); me(2,7, 3,9);
 enddef;
 
-def smallc =   % 5x10, 이음 22개
+def smallc =   % 5x10, 22 edges
   me(0,0, 1,2); me(0,0, 2,1); me(0,3, 1,5); me(0,3, 2,4);
   me(0,7, 1,5); me(0,7, 2,6); me(0,9, 1,7); me(0,9, 2,8);
   me(1,1, 2,3); me(1,1, 3,2); me(1,2, 2,4); me(1,7, 3,8);
@@ -439,7 +463,7 @@ def smallc =   % 5x10, 이음 22개
   me(3,4, 4,6); me(3,7, 4,9);
 enddef;
 
-def smalld =   % 6x10, 이음 28개
+def smalld =   % 6x10, 28 edges
   me(0,1, 1,3); me(0,1, 2,2); me(0,5, 1,3); me(0,5, 2,4);
   me(0,7, 1,5); me(0,7, 2,8); me(1,0, 2,2); me(1,0, 3,1);
   me(1,2, 2,4); me(1,2, 3,3); me(1,5, 3,4); me(1,7, 2,5);
@@ -449,7 +473,7 @@ def smalld =   % 6x10, 이음 28개
   me(3,7, 5,8); me(4,4, 5,2); me(4,6, 5,4); me(4,6, 5,8);
 enddef;
 
-def smalle =   % 7x10, 이음 36개
+def smalle =   % 7x10, 36 edges
   me(0,0, 1,2); me(0,0, 2,1); me(0,4, 1,2); me(0,4, 2,3);
   me(0,5, 1,7); me(0,5, 2,6); me(0,9, 1,7); me(0,9, 2,8);
   me(1,3, 2,1); me(1,3, 3,2); me(1,5, 2,3); me(1,5, 3,4);
@@ -461,7 +485,7 @@ def smalle =   % 7x10, 이음 36개
   me(5,1, 6,3); me(5,5, 6,3); me(5,5, 6,7); me(5,7, 6,9);
 enddef;
 
-def smallf =   % 8x10, 이음 42개
+def smallf =   % 8x10, 42 edges
   me(0,0, 1,2); me(0,0, 2,1); me(0,4, 1,2); me(0,4, 2,3);
   me(0,6, 1,4); me(0,6, 2,7); me(0,9, 1,7); me(0,9, 2,8);
   me(1,3, 2,1); me(1,3, 3,2); me(1,4, 3,3); me(1,5, 2,7);
@@ -475,7 +499,7 @@ def smallf =   % 8x10, 이음 42개
   me(6,4, 7,6); me(6,7, 7,9);
 enddef;
 
-def smallg =   % 9x10, 이음 50개
+def smallg =   % 9x10, 50 edges
   me(0,0, 1,2); me(0,0, 2,1); me(0,4, 1,2); me(0,4, 2,3);
   me(0,5, 1,7); me(0,5, 2,6); me(0,9, 1,7); me(0,9, 2,8);
   me(1,3, 2,1); me(1,3, 3,2); me(1,5, 2,3); me(1,5, 3,4);
@@ -491,7 +515,7 @@ def smallg =   % 9x10, 이음 50개
   me(7,5, 8,7); me(7,9, 8,7);
 enddef;
 
-def smallh =   % 10x10, 이음 54개
+def smallh =   % 10x10, 54 edges
   me(0,1, 1,3); me(0,1, 2,2); me(0,5, 1,3); me(0,5, 2,6);
   me(0,8, 1,6); me(0,8, 2,9); me(1,0, 2,2); me(1,0, 3,1);
   me(1,2, 2,4); me(1,2, 3,3); me(1,5, 3,4); me(1,5, 3,6);
@@ -508,15 +532,16 @@ def smallh =   % 10x10, 이음 54개
   me(8,7, 9,5); me(8,7, 9,9);
 enddef;
 
-% k번째 걸개(k=1..8, 판은 (k+2)x10)를 mr, mc 자리에 그린다.
-% 이름에 숫자를 붙이면 안 된다---MetaPost가 배열 첨자로 읽는다. 그래서 a..h다.
+% Draw hanging k (k=1..8, board (k+2)x10) at position mr, mc.
+% Names must not end in digits---MetaPost reads them as array subscripts. Hence
+% a..h.
 def smallcycle(expr k) =
   if k = 1: smalla elseif k = 2: smallb elseif k = 3: smallc
   elseif k = 4: smalld elseif k = 5: smalle elseif k = 6: smallf
   elseif k = 7: smallg else: smallh fi
 enddef;
 
-% 걸개 하나만.
+% Just one hanging.
 def showsmall(expr k, grid) =
   begingroup
     drawoptions();
@@ -529,8 +554,10 @@ def showsmall(expr k, grid) =
   endgroup
 enddef;
 
-% 여덟을 사진처럼 세로로 늘어놓는다. 판 사이 틈은 한 칸으로 잡았다. 전체 높이는 3+4+...+10에 틈 일곱을 더한 쉰아홉 칸이다.
-% 바탕을 먼저 통째로 깔고 그 위에 걸개마다 타일과 끈을 얹는다.
+% Lay the eight out one above another, as in the photo. The gap between boards
+% is one cell. The total height is 3+4+...+10 plus seven gaps, fifty-nine cells.
+% The background is laid whole first, then each hanging's tiles and cord go on
+% top.
 def showallsmall(expr grid) =
   begingroup save k, yy; numeric k, yy;
     drawoptions();
@@ -551,26 +578,27 @@ def showallsmall(expr grid) =
   endgroup
 enddef;
 
-% 사진 속 걸개그림 그대로. 어두운 타일 위에 흰 끈.
+% Just like the hanging in the photo: white cord on dark tiles.
 beginfig(1); walllook; uu := 9; hairw := .8pt; showcycle(58, true); endfig;
 
-% 책에 실릴 꼴. 흰 종이에 검은 가는 선.
+% As it would appear in a book: thin black lines on white paper.
 beginfig(2); paperlook; uu := 6; hairw := .3pt; showcycle(58, false); endfig;
 
-% 같은 구성법으로 지은 다른 크기들. 26은 마감 넷이 거의 맞닿아 무늬가 잘 보이고,
-% 90은 안쪽 지그재그가 어디까지 뻗는지 보여 준다.
+% Other sizes built by the same construction. In 26 the four caps nearly touch,
+% which shows the pattern well; 90 shows how far the inner zigzag reaches.
 beginfig(3); paperlook; uu := 12; hairw := .4pt; showcycle(26, true);  endfig;
 beginfig(4); paperlook; uu := 16; hairw := .5pt; showcycle(18, true);  endfig;
 beginfig(5); paperlook; uu := 4;  hairw := .25pt; showcycle(90, false); endfig;
 
-% KTe.jpg의 되풀이 무늬. 6번이 사진 속 걸개 그대로이고, 7번은 무늬 한 벌만 크게
-% 보인 것이다. 8번은 가로로 넓게 깔아 무늬끼리 어떻게 물리는지 보여 준다.
+% The repeating pattern of KTe.jpg. Figure 6 is the hanging in the photo, and
+% figure 7 shows a single copy of the pattern, enlarged. Figure 8 lays it out
+% wide to show how the patterns interlock.
 beginfig(6); walllook;  uu := 9;  hairw := .8pt; showmodules(11, 3, true); endfig;
 beginfig(7); paperlook; uu := 20; hairw := .5pt; showmodules(1, 1, true);  endfig;
 beginfig(8); paperlook; uu := 9;  hairw := .4pt; showmodules(4, 8, true);  endfig;
 
-% KTd.jpg의 걸개 여덟. 9번이 사진처럼 죄다 늘어놓은 것이고, 10번부터 17번까지가
-% 3x10부터 10x10까지 하나씩이다.
+% The eight hangings of KTd.jpg. Figure 9 lays them all out as in the photo, and
+% figures 10 through 17 are one each, from 3x10 to 10x10.
 beginfig(9); walllook; uu := 9; hairw := .8pt; showallsmall(true); endfig;
 for kk = 1 upto 8:
   beginfig(9 + kk); paperlook; uu := 16; hairw := .5pt; showsmall(kk, true); endfig;

@@ -32,8 +32,6 @@ a generator that builds new rectangular frames **of any size** from Knuth's star
 | Go 1.26 or later | Runs `frames.go` |
 | GWEB (`gtangle`, `gweave`) | Extracts the Go source and the TeX document from the `.gw` file |
 | TeX Live (`mpost`, `mptopdf`, `luatex`) | MetaPost figures and typesetting |
-| `kotexgweb` | GWEB macros for Korean |
-| Noto CJK fonts | Korean typesetting |
 
 There is no separate `go.mod` here; the program belongs to the module in the parent directory
 (`github.com/sjnam/knight-frame`).
@@ -46,7 +44,7 @@ make png     # render the wall version (frames-2.pdf) as frames.png (needs Image
 make clean   # remove generated files
 ```
 
-This produces the document `frames.pdf` (27 pages) and the picture of the nested frames,
+This produces the document `frames.pdf` (28 pages) and the picture of the nested frames,
 `frames-1.pdf`.
 
 To run only the program and see the results of the checks:
@@ -55,18 +53,16 @@ To run only the program and see the results of the checks:
 go run frames.go
 ```
 
-The program prints its report in Korean. In English it reads:
-
 ```text
- 7×7  frame:  48 cells, a single closed knight's tour ✓, 0 modules per side
-31×31 frame: 336 cells, a single closed knight's tour ✓, 3 modules per side
-55×55 frame: 624 cells, a single closed knight's tour ✓, 7 modules per side
-Motif check: 011-223-110-212-131-222 is the same pattern as knuthMod ✓ (102 edges in the window)
-Construction check: 31 and 55 have the same corner knots, and the rebuilt frames match the originals ✓
+ 7×7  frame:  48 cells, one closed knight's tour ✓, 0 modules per side
+31×31 frame: 336 cells, one closed knight's tour ✓, 3 modules per side
+55×55 frame: 624 cells, one closed knight's tour ✓, 7 modules per side
+Motif check: 011-223-110-212-131-222 = knuthMod ✓ (102 edges in the window)
+Construction check: knots of 31 and 55 agree, rebuilt frames match ✓
 Material fingerprint: 74dc9931 (must equal the one frame prints)
-7×7 is outside the construction: four knots pile up 70 edges (48 are needed, and Knuth's are all among them)
-7×7 candidates: 19 subsets with all degrees 2, of which 7 are closed tours; Knuth's is just one of them
-Wrote the nested frames to frames.mp (7, 31, 55: three genuine closed tours).
+7×7 lies outside: four knots pile up 70 edges (need 48; all of Knuth's are there)
+7×7 candidates: 19 subsets of degree 2, 7 closed tours -- Knuth's is just one
+Wrote the nested frames to frames.mp (7, 31, 55: three closed tours).
 ```
 
 ## How a tour is recorded
@@ -160,8 +156,8 @@ with the originals.
    the programs has gone wrong.
 
 If the first or second check fails, the build stops immediately. The fingerprint is especially
-important, because even if `knuthCorners` is damaged, `frame` may still report "a single closed
-tour ✓". It just isn't Knuth's, and only the fingerprint can catch that.
+important, because even if `knuthCorners` is damaged, `frame` may still report "one closed
+knight's tour ✓". It just isn't Knuth's, and only the fingerprint can catch that.
 
 ### Why only 7×7 has to be given as a string of moves
 

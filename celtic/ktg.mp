@@ -1,28 +1,30 @@
-% ktg.mp — 커누스의 켈트 나이트 투어들을 하나씩 다시 그린다. 밑감은 두 가지다.
-% 하나는 그의 사진 https://cs.stanford.edu/~knuth/KTg.jpg에 걸린 걸개그림들이고,
-% 또 하나는 Selected Papers on Fun and Games 41장에 실린 그림들이다. 매듭을 짜는
-% 일은 ktknot.mp가 한다.
+% ktg.mp -- redraws Knuth's Celtic knight's tours one by one, from two sources:
+% the hangings on the wall in his photo https://cs.stanford.edu/~knuth/KTg.jpg,
+% and the figures in Chapter 41 of Selected Papers on Fun and Games. The knots
+% are woven by ktknot.mp.
 %
-% 만드는 법:  mptopdf ktg.mp   -> ktg.1 ... (EPS),  ktg-1.pdf ... (PDF)
-% TeX 라벨은 없다. 그래서 mptopdf가 mpost를 어떤 TeX으로 부르든 상관없다.
+% To build:  mptopdf ktg.mp   -> ktg.1 ... (EPS),  ktg-1.pdf ... (PDF)
+% There are no TeX labels, so it doesn't matter which TeX mptopdf has mpost use.
 
 input ktknot;
 
 % ============================================================================
-% 왼쪽 맨 위 --- 3x16 열린 투어
+% Top left --- a 3x16 open tour
 % ============================================================================
-% 사진에서는 세로로 길게 걸려 있다. 3xn 판에는 닫힌 켈트 투어가 아예 없고 열린
-% 것만 있는데, 젤리스(George Jelliss)가 1993년에 그 꼴을 밝혔다. 끝점 둘은 반드시
-% 맨 윗줄이나 맨 아랫줄에 있어야 하고, 하나는 왼쪽에서 둘째 열에, 다른 하나는
-% 오른쪽에서 둘째 열에 있어야 한다. 그래서 n은 짝수다. n=8 다음으로 가능한 가장
-% 작은 판이 n=16이고, 거기 놓이는 투어는 기하학적으로 열 가지, 그중 넷이 대칭이다.
-% (Selected Papers on Fun and Games, 508쪽.)
+% In the photo it hangs tall and narrow. A 3xn board has no closed Celtic tours
+% at all, only open ones, and George Jelliss worked out their form in 1993. The
+% two endpoints must lie in the top or bottom row, one in the second column from
+% the left and the other in the second column from the right. So n is even.
+% After n=8 the smallest possible board is n=16, which admits ten geometrically
+% distinct tours, four of them symmetric. (Selected Papers on Fun and Games,
+% page 508.)
 %
-% 열 가지를 모두 헤아려 본 뒤 사진과 견주어 고른 것이 이 하나다. 180도 돌리면
-% 제자리로 오는 대칭인데, 열린 투어의 대칭이 늘 그렇듯 길의 방향이 뒤집히는
-% 베르크홀트(Bergholt)식이다.
+% I enumerated all ten and compared them with the photo to pick this one. It is
+% symmetric under 180-degree rotation, and as always with the symmetry of an open
+% tour, it is of Bergholt's kind, reversing the direction of the path.
 %
-% 세로로 세운 꼴 그대로 적었다. x가 열, y가 행이고 행은 아래로 자란다.
+% It is written upright, as it hangs. x is the column, y the row, and rows grow
+% downward.
 
 def tour_lft_top =
   newtour;
@@ -34,28 +36,28 @@ def tour_lft_top =
   K(2,11); K(0,10); K(1,12); K(0,14); K(2,15); K(1,13); K(0,15); K(2,14);
 enddef;
 
-% 벽에 걸린 모습대로. 검은 바탕에 타일 격자를 깔고 흰 끈을 올린다.
+% As it hangs on the wall: a tile grid on black, with white cord on top.
 beginfig(1);
   walllook; uu := 22bp;
   tour_lft_top;
   showknot(false, true, true);
 endfig;
 
-% 책에 실린 모습대로. 흰 종이에 가는 테두리만 있다.
+% As printed in the book: white paper with only a thin outline.
 beginfig(2);
   paperlook; uu := 22bp;
   tour_lft_top;
   showknot(false, true, false);
 endfig;
 
-% 책의 508쪽처럼 가로로 눕힌 꼴.
+% Laid on its side, as on page 508 of the book.
 beginfig(3);
   paperlook; uu := 22bp;
   tour_lft_top;
   showknot(false, false, false);
 endfig;
 
-% 눕히고 격자까지. 격자가 그림과 함께 도는지 보려는 것이다.
+% On its side with the grid too, to see that the grid turns with the figure.
 beginfig(4);
   paperlook; uu := 22bp;
   tour_lft_top;
@@ -63,25 +65,29 @@ beginfig(4);
 endfig;
 
 % ============================================================================
-% 503쪽 Figure 20 --- 5x10 닫힌 투어 셋
+% Figure 20, page 503 --- three closed 5x10 tours
 % ============================================================================
-% 나이트 고리의 대칭은 세 갈래뿐인데, 5x10 판에서는 그 셋이 모두 켈트로 이루어진다.
-% 커누스가 그 셋을 나란히 놓아 보인 것이 Figure 20이다. 어떻게 다른가는 칸마다
-% 몇 번째로 밟는지를 적어 보면 드러난다. 여기 적은 이음은 그 숫자판(503쪽)을
-% 그대로 옮긴 것이다.
+% A knight's cycle can be symmetric in only three ways, and on the 5x10 board all
+% three can be realized by Celtic tours. Figure 20 is Knuth's display of the
+% three side by side. How they differ shows up when each cell is numbered by the
+% step at which it is visited. The edges written here are copied straight from
+% those numbered boards (page 503).
 %
-%   (a) 회전.     가운데를 사이에 두고 마주 보는 두 칸의 번호 차가 늘 25다.
-%                 곧 걸음 수의 절반이다.
-%   (b) 베르크홀트. 마주 보는 두 칸의 번호 합이 늘 49다. 차가 아니라 합이다!
-%                 180도 돌리면 그림은 그대로인데 도는 방향이 뒤집힌다. 어니스트
-%                 베르크홀트가 1917년에 라우스 볼에게 보낸 편지에서 밝힌 대칭이다.
-%   (c) 반사.     돌리는 것이 아니라 가로축에 대고 비추는 것이다. 위아래로 마주
-%                 보는 두 칸의 번호 차가 25다. 셋 중 가장 드물다.
+%   (a) Rotation.  Two cells facing each other across the center always differ
+%                  by 25 in number, that is, half the number of steps.
+%   (b) Bergholt.  Two facing cells always add up to 49. Not the difference but
+%                  the sum! Turned 180 degrees the figure is unchanged, but the
+%                  direction of travel is reversed. This is the symmetry Ernest
+%                  Bergholt described in a 1917 letter to Rouse Ball.
+%   (c) Reflection. Not a rotation but a reflection in the horizontal axis. Two
+%                  cells facing each other above and below differ by 25. It is
+%                  the rarest of the three.
 %
-% 셋 다 닫힌 고리라 showknot의 첫 인자가 참이다. 옮겨 적은 것이 맞는지는 확인해
-% 두었다. 쉰 걸음이 모두 나이트 걸음이고 마지막에서 첫 칸으로 돌아오며, 넓이가
-% 판 한 칸의 120분의 1인 삼각형---켈트를 깨뜨리는 그 삼각형---이 셋 다 하나도 없다.
-% 교차점은 차례로 66개, 65개, 73개다.
+% All three are closed cycles, so the first argument of showknot is true. I have
+% checked that the transcription is right: all fifty steps are knight's moves,
+% the last returns to the first cell, and none of the three contains a single
+% triangle of area 1/120 of a cell---the triangle that breaks Celticity. They
+% have 66, 65 and 73 crossings, respectively.
 
 def tour_figa =
   newtour;
@@ -120,7 +126,8 @@ beginfig(5); paperlook; uu := 24bp; tour_figa; showknot(true, true, false); endf
 beginfig(6); paperlook; uu := 24bp; tour_figb; showknot(true, true, false); endfig;
 beginfig(7); paperlook; uu := 24bp; tour_figc; showknot(true, true, false); endfig;
 
-% 책에 실린 대로 셋을 나란히. 판이 셋 다 같으니 첫 그림의 너비만 재면 된다.
+% The three side by side, as in the book. All three boards are the same, so
+% measuring the width of the first is enough.
 def fig_twenty =
   save ga, gb, gc, wd;
   picture ga, gb, gc; numeric wd;
@@ -135,20 +142,22 @@ beginfig(8); paperlook; uu := 24bp; boolean grid; grid := false; fig_twenty; end
 beginfig(9); walllook;  uu := 24bp; boolean grid; grid := true;  fig_twenty; endfig;
 
 % ============================================================================
-% 오른쪽 맨 위 --- 6x6 닫힌 투어. 492쪽 Figure 5이기도 하다
+% Top right --- a closed 6x6 tour. It is also Figure 5 on page 492
 % ============================================================================
-% 오일러가 1759년 베를린에서 낸 나이트 투어 논문 "Solution d'une question curieuse
-% qui ne paroit soumise a aucune analyse"의 끝에서 둘째 쪽에 실린 고리다. 그러니
-% 세상에서 가장 먼저 활자가 된 켈트 투어인 셈인데, 물론 오일러는 그것이 켈트인 줄
-% 몰랐다. 다만 180도 돌리면 제자리로 온다는 것은 적어 두었다.
+% This is the cycle on the next-to-last page of Euler's knight's tour paper,
+% "Solution d'une question curieuse qui ne paroit soumise a aucune analyse",
+% published in Berlin in 1759. So it is the first Celtic tour ever printed,
+% though of course Euler didn't know it was Celtic. He did note that it comes
+% back to itself when turned 180 degrees.
 %
-% 6x6 나이트 고리는 모두 1245가지인데 그중 켈트는 딱 둘뿐이고, 대칭인 것은 이
-% 하나다. 나도 헤아려 보았다---넓이가 한 칸의 120분의 1인 삼각형을 하나도 품지 않는
-% 6x6 고리를 모두 뒤졌더니 정말 둘이 나왔고, 둘 중 180도 대칭인 것이 이것이었다.
-% 사진 속 걸개그림도 바로 이 고리다.
+% There are 1245 knight's cycles on 6x6, of which exactly two are Celtic, and
+% this is the one that is symmetric. I counted them too---searching all 6x6
+% cycles that contain no triangle of area 1/120 of a cell really did turn up
+% two, and the one with 180-degree symmetry was this one. The hanging in the
+% photo is this very cycle.
 %
-% 켈트 투어는 36칸보다 작은 직사각 판에는 아예 없으니, 이것이 가능한 가장 작은
-% 보기 가운데 하나다.
+% There are no Celtic tours at all on rectangular boards smaller than 36 cells,
+% so this is one of the smallest possible examples.
 
 def tour_euler =
   newtour;
@@ -160,16 +169,17 @@ def tour_euler =
   K(4,2); K(2,3); K(1,1); K(3,0); K(5,1); K(4,3);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(10);
-  walllook; uu := 26bp; tilephase := 1;   % 이 걸개그림은 왼쪽 위 칸이 밝다
+  walllook; uu := 26bp; tilephase := 1;   % upper-left cell is light here
   tour_euler;
   showknot(true, true, true);
 endfig;
 
-% 책의 Figure 5대로 같은 고리를 가는 끈과 굵은 끈으로 나란히. 커누스가 41장에서
-% 말한 바로 그것이다---켈트 투어는 좁은 삼각형을 품지 않으니 끈을 굵게 해도 된다.
-% 끈의 굵기는 가는 쪽이 한 칸의 0.08배, 굵은 쪽이 0.11배다.
+% The same cycle with thin cord and thick cord side by side, as in Figure 5 of
+% the book. It is just what Knuth says in Chapter 41---a Celtic tour contains no
+% narrow triangles, so the cord can be made thick. The thin cord is 0.08 of a
+% cell wide, the thick one 0.11.
 beginfig(11);
   save gn, gw, wd; picture gn, gw; numeric wd;
   uu := 26bp;
@@ -180,18 +190,24 @@ beginfig(11);
 endfig;
 
 % ============================================================================
-% 오른쪽 둘째 --- 8x8 닫힌 투어. 493쪽 Figure 6의 오른쪽 아래이기도 하다
+% Second on the right --- a closed 8x8 tour. Also the lower right of Figure 6,
+% page 493
 % ============================================================================
-% 젤리스가 1992년 성탄절 전에 찾아낸 쉰 남짓 가운데 하나다. 커누스가 41장에서 이
-% 하나를 따로 짚은 까닭은 자기 자신과 딱 일흔여섯 번밖에 만나지 않아서다. 젤리스는
-% 이것을 "평면에 그렸을 때 교차가 가장 적은 여덟 칸 판 나이트 고리"의 후보로 내놓았다.
-% (뒤에 커누스가 180도 대칭인 고리 608,233가지를 다 훑어 74번짜리 켈트 아홉을
-% 찾아냈고, 켈트를 따지지 않으면 70번짜리가 하나 있음도 밝혔다. 493~494쪽.)
+% One of the fifty or so that Jelliss found before Christmas 1992. Knuth singles
+% it out in Chapter 41 because it meets itself only seventy-six times. Jelliss
+% put it forward as a candidate for "the eight-by-eight knight's cycle with the
+% fewest crossings when drawn in the plane". (Later Knuth went through all
+% 608,233 cycles with 180-degree symmetry and found nine Celtic ones with 74,
+% and showed that if Celticity is not required there is one with 70. Pages
+% 493-494.)
 %
-% 만든 법이 재미있다. Figure 7의 90도 대칭 무늬에서 이음 넷만 바꾸어 얻었다고 한다.
+% The way it was made is amusing: it is said to have been obtained from the
+% 90-degree symmetric pattern of Figure 7 by changing just four edges.
 %
-% 사진 속 고리가 과연 그것이다. 예순네 칸이 모두 차수 2인 한 고리이고, 180도 대칭이며, 교차가 정확히 76개다. 켈트를 깨뜨리는 1형
-% 삼각형은 하나도 없고 2형이 열여섯 있다.
+% The cycle in the photo is indeed that one. All sixty-four cells have degree 2
+% in a single cycle, it has 180-degree symmetry, and it has exactly 76
+% crossings. It has no triangle of type 1, the kind that breaks Celticity, and
+% sixteen of type 2.
 
 def tour_jelliss =
   newtour;
@@ -205,14 +221,14 @@ def tour_jelliss =
   K(1,3); K(3,4); K(5,3); K(7,2); K(6,0); K(4,1); K(3,3); K(2,1);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(12);
   walllook; uu := 26bp; tilephase := 1;
   tour_jelliss;
   showknot(true, true, true);
 endfig;
 
-% 책에 실린 모습대로.
+% As printed in the book.
 beginfig(13);
   paperlook; uu := 26bp;
   tour_jelliss;
@@ -220,21 +236,22 @@ beginfig(13);
 endfig;
 
 % ============================================================================
-% 오른쪽 셋째 --- 8x8 닫힌 투어. 502쪽 Figure 19(a)이기도 하다
+% Third on the right --- a closed 8x8 tour. Also Figure 19(a), page 502
 % ============================================================================
-% 커누스가 "가장 켈트다운(most Celtic) 투어"로 내세운 것이다. 502쪽에 그 까닭이
-% 셋 적혀 있는데, 이 고리가 셋을 모두 갖추었다.
+% Knuth put this forward as "the most Celtic tour". Page 502 gives three
+% reasons, and this cycle has all three.
 %
-%   1. 2형 삼각형이 여덟뿐이다. 1형을 금했을 때 가능한 가장 적은 수다.
-%      (젤리스가 1992년에, 여덟 칸 판 나이트 고리라면 사분면마다 2형 삼각형이
-%      적어도 하나씩은 생긴다는 것을 보였다. 500쪽.)
-%   2. 교차의 네 갈래 가운데 자른 비가 1:2인 것---497쪽 Figure 11의 3번, 7번
-%      자리에서 생기는, 두 걸음이 36.87도로 만나는 그 얕은 교차---이 넷뿐이다.
-%      모든 나이트 투어를 통틀어 가장 적은 수다.
-%   3. 180도 대칭이다.
+%   1. It has only eight triangles of type 2, the fewest possible when type 1
+%      is forbidden. (Jelliss showed in 1992 that an eight-by-eight knight's
+%      cycle has at least one type-2 triangle in each quadrant. Page 500.)
+%   2. Of the four kinds of crossing, those that cut in the ratio 1:2---the
+%      shallow crossings where two moves meet at 36.87 degrees, arising at
+%      positions 3 and 7 of Figure 11 on page 497---number only four. That is
+%      the fewest of any knight's tour.
+%   3. It has 180-degree symmetry.
 %
-% 헤아려 보니 교차 여든넷이 이렇게 갈렸다. 직각(자른 비 1:4와 2:3) 34개, 1:3이
-% 30개, 1:1이 16개, 그리고 1:2가 정확히 넷.
+% Counting them, the eighty-four crossings split as follows: 34 at right angles
+% (cut ratios 1:4 and 2:3), 30 at 1:3, 16 at 1:1, and exactly four at 1:2.
 
 def tour_most_celtic =
   newtour;
@@ -248,14 +265,14 @@ def tour_most_celtic =
   K(4,2); K(6,3); K(7,1); K(5,0); K(3,1); K(1,0); K(0,2); K(2,1);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(14);
   walllook; uu := 26bp; tilephase := 1;
   tour_most_celtic;
   showknot(true, true, true);
 endfig;
 
-% 책에 실린 모습대로.
+% As printed in the book.
 beginfig(15);
   paperlook; uu := 26bp;
   tour_most_celtic;
@@ -263,16 +280,18 @@ beginfig(15);
 endfig;
 
 % ============================================================================
-% 오른쪽 넷째 --- 8x8 닫힌 투어. 502쪽 Figure 19(b)이기도 하다
+% Fourth on the right --- a closed 8x8 tour. Also Figure 19(b), page 502
 % ============================================================================
-% 커누스가 "놀라운 성질"이라 부른 것을 지닌 고리다. 예순네 걸음 가운데 예순이 x꼴
-% 교차에 낀다. 곧 두 걸음이 서로의 한가운데를 지르며 53.13도로 만나는, 497쪽
-% Figure 11의 5번 자리에서 생기는 그 교차다. 켈트든 아니든 이런 투어는 이 하나뿐일
-% 것이라고 그는 적었다.
+% This cycle has what Knuth calls "a remarkable property": sixty of its
+% sixty-four moves take part in x-shaped crossings, that is, crossings where two
+% moves cut through each other's midpoints at 53.13 degrees, arising at position
+% 5 of Figure 11 on page 497. He wrote that it is probably the only tour like
+% this, Celtic or not.
 %
-% 세어 보면 과연 예순이다. 교차 백 개가 이렇게 갈린다---
-% 직각 28개, 자른 비 1:3이 26개, 1:2가 16개, 그리고 1:1인 x꼴이 30개. 그 서른
-% 개에 낀 걸음을 헤아리면 예순이다. 2형 삼각형은 스물여덟이고 대칭은 없다.
+% Counting, it is indeed sixty. The hundred crossings split like this---28 at
+% right angles, 26 with cut ratio 1:3, 16 at 1:2, and 30 x-shaped ones at 1:1.
+% The moves taking part in those thirty number sixty. There are twenty-eight
+% triangles of type 2, and no symmetry.
 
 def tour_many_ex =
   newtour;
@@ -286,14 +305,14 @@ def tour_many_ex =
   K(5,7); K(3,6); K(1,7); K(0,5); K(2,4); K(3,2); K(4,0); K(2,1);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(16);
   walllook; uu := 26bp; tilephase := 1;
   tour_many_ex;
   showknot(true, true, true);
 endfig;
 
-% 책에 실린 모습대로.
+% As printed in the book.
 beginfig(17);
   paperlook; uu := 26bp;
   tour_many_ex;
@@ -301,15 +320,18 @@ beginfig(17);
 endfig;
 
 % ============================================================================
-% 오른쪽 다섯째 --- 8x8 닫힌 투어. 496쪽 Figure 10의 오른쪽이기도 하다
+% Fifth on the right --- a closed 8x8 tour. Also the right of Figure 10,
+% page 496
 % ============================================================================
-% 커누스는 "춤추는 링크(dancing links)"의 수법을 제약 있는 해밀턴 고리 찾기에
-% 맞추어, 1992년에 쓰던 되짚기보다 600배 넘게 빠른 알고리즘을 짰다. 그렇게 8x8
-% 켈트 투어 18,941,491가지를 모두 훑어 교차가 가장 적은 것과 가장 많은 것을 가려
-% 냈다. 72번은 두 가지 길이 있고, 108번은 이 하나뿐이다. 그 하나가 이것이다.
+% Knuth adapted the technique of "dancing links" to the search for constrained
+% Hamiltonian cycles, writing an algorithm more than 600 times faster than the
+% backtracking he used in 1992. With it he went through all 18,941,491 Celtic
+% 8x8 tours and picked out those with the fewest and the most crossings. There
+% are two paths with 72, and just this one with 108. This is that one.
 %
-% 세어 보면 과연 교차가 108개다. 직각 34개, 자른 비 1:3이
-% 22개, 1:2가 24개, 1:1인 x꼴이 28개. 2형 삼각형은 서른넷이고 180도 대칭이다.
+% Counting, it does have 108 crossings: 34 at right angles, 22 with cut ratio
+% 1:3, 24 at 1:2, and 28 x-shaped ones at 1:1. There are thirty-four triangles of
+% type 2, and it has 180-degree symmetry.
 
 def tour_max_cross =
   newtour;
@@ -323,14 +345,14 @@ def tour_max_cross =
   K(6,6); K(7,4); K(5,3); K(7,2); K(6,0); K(4,1); K(3,3); K(2,1);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(18);
   walllook; uu := 26bp; tilephase := 1;
   tour_max_cross;
   showknot(true, true, true);
 endfig;
 
-% 책에 실린 모습대로.
+% As printed in the book.
 beginfig(19);
   paperlook; uu := 26bp;
   tour_max_cross;
@@ -338,24 +360,28 @@ beginfig(19);
 endfig;
 
 % ============================================================================
-% 오른쪽 맨 아래 --- 10x10 닫힌 투어. 네겹 대칭이다
+% Bottom right --- a closed 10x10 tour with fourfold symmetry
 % ============================================================================
-% 커누스가 사진에 붙인 말이 이렇다. "Finally, the 10x10 Celtic tour at the lower
-% right exhibits fourfold symmetry under rotation by 90 degrees."
+% Knuth's caption for the photo says: "Finally, the 10x10 Celtic tour at the
+% lower right exhibits fourfold symmetry under rotation by 90 degrees."
 %
-% 이음 백 개가 과연 그렇다. 90도, 180도, 270도 돌려도 이음 백 개가
-% 하나도 어긋나지 않고 제자리로 온다. 뒤집기 대칭은 없다---거울에 비추면 겹치는
-% 이음이 스물넷뿐이다. 이런 네겹 대칭은 판이 (4k+2)x(4k+2)일 때만 되는데
-% 10 = 4*2+2이다. 여덟 칸 판에서는 아무리 해도 안 되는 일이다.
+% Its hundred edges bear this out. Turned by 90, 180 or 270 degrees, the hundred
+% edges come back to themselves without a single mismatch. There is no
+% reflective symmetry---in a mirror only twenty-four edges coincide. Fourfold
+% symmetry of this kind is possible only on a (4k+2)x(4k+2) board, and
+% 10 = 4*2+2. On the eight-by-eight board it can never be done.
 %
-% 교차는 116개다. 직각 36, 자른 비 1:3이 36, 1:2가 16, x꼴이 28. 1형 삼각형은
-% 하나도 없고 2형이 스물넷이니 켈트가 맞다.
+% There are 116 crossings: 36 at right angles, 36 with cut ratio 1:3, 16 at
+% 1:2, and 28 x-shaped. With no triangles of type 1 and twenty-four of type 2,
+% it is indeed Celtic.
 %
-% 젤리스가 1999년 5월 The Games and Puzzles Journal 2권 16호 286~287쪽에 낸
-% "10 x 10 knight's tours with quaternary symmetry"의 한 식구인데, 493쪽 Figure 6
-% 오른쪽 위에 실린 10x10과는 다른 투어다. 겹쳐 보면 대번에 안다---책의 것은 한가운데
-% 바람개비 무늬가 돌고, 이것은 큰 X가 가로지른다. 여덟 가지 뒤집기와 돌리기를 모두
-% 대 보아도 포개지지 않는다. 커누스가 벽에는 다른 것을 걸었다.
+% It belongs to the family of "10 x 10 knight's tours with quaternary symmetry"
+% that Jelliss published in The Games and Puzzles Journal, vol. 2, no. 16 (May
+% 1999), pages 286-287, but it is a different tour from the 10x10 at the upper
+% right of Figure 6 on page 493. Overlaying them shows it at once---the book's
+% has a pinwheel turning at its center, while this one is crossed by a big X.
+% Trying all eight reflections and rotations, they still don't match. Knuth hung
+% a different one on his wall.
 
 def tour_quaternary =
   newtour;
@@ -374,14 +400,14 @@ def tour_quaternary =
   K(6,0); K(4,1); K(3,3); K(2,1);
 enddef;
 
-% 벽에 걸린 모습대로.
+% As it hangs on the wall.
 beginfig(20);
   walllook; uu := 24bp; tilephase := 1;
   tour_quaternary;
   showknot(true, true, true);
 endfig;
 
-% 책에 실린 모습대로.
+% As printed in the book.
 beginfig(21);
   paperlook; uu := 24bp;
   tour_quaternary;
@@ -389,25 +415,27 @@ beginfig(21);
 endfig;
 
 % ============================================================================
-% 전시장 벽 --- KTg.jpg를 통째로 흉내 낸다
+% The gallery wall --- imitating the whole of KTg.jpg
 % ============================================================================
-% 여태 그린 열 가지를 사진에 걸린 그대로 한 벽에 모은다. 걸개 열 점은 모두 벽의
-% 타일 격자에 칸 단위로 맞추어 걸려 있다. 열 폭이 다른 걸개들이 한 격자를 함께 쓰는
-% 것이다.
+% The ten tours drawn so far are gathered on one wall, just as they hang in the
+% photo. All ten hangings are aligned cell by cell with the tile grid of the
+% wall: hangings of different widths share one grid.
 %
-% 왼쪽 열의 5x10 셋은 503쪽 Figure 20의 셋인데, 벽에 걸린 차례가 책과 다르다.
-% 위에서부터 (b)-(a)-(c)다. figb는 제자리 대칭이 180도 회전이라 뒤집어도 같고,
-% figc는 아래위를 뒤집어도 같다.
+% The three 5x10s in the left column are the three of Figure 20 on page 503,
+% but on the wall they hang in a different order from the book: (b)-(a)-(c)
+% from the top. figb's symmetry is a 180-degree rotation, so it is unchanged
+% when turned over, and figc is unchanged when flipped top to bottom.
 %
-% 체스판 무늬의 위상은 걸개마다 따로 논다. 열 개 가운데 아홉은 왼쪽 위 칸이 밝고
-% 맨 위 3x16만 어둡다. 벽 하나에 놓인 격자였다면 (X+Y)의 홀짝으로 한결같아야 하는데
-% 그렇지가 않다. 타일이 벽의 것이 아니라 걸개마다 딸린 것이라는 뜻이겠다.
+% The phase of the checkerboard pattern differs from hanging to hanging. In nine
+% of the ten the upper-left cell is light; only the 3x16 at the top is dark. If
+% the grid belonged to the wall, the parity of (X+Y) would be consistent, but it
+% isn't. Presumably the tiles belong not to the wall but to each hanging.
 
-numeric wallcols; wallcols := 18;   % 벽의 크기 (칸)
+numeric wallcols; wallcols := 18;   % size of the wall (in cells)
 numeric wallrows; wallrows := 56;
 
-% 걸개가 차지하는 칸의 범위를 적어 둔다. 얼룩을 뿌릴 때 피하고, 걸개에서 몇 칸
-% 떨어졌는지를 재는 데도 쓴다.
+% Record the range of cells each hanging occupies. It is used to avoid them when
+% scattering blotches, and to measure how many cells away a hanging is.
 numeric np; np := 0;
 numeric px[], py[], qx[], qy[];
 def claim(expr X, Y, nc, nr) =
@@ -415,8 +443,9 @@ def claim(expr X, Y, nc, nr) =
   np := np + 1;
 enddef;
 
-% 칸 (x,y)가 가장 가까운 걸개에서 몇 칸인가. 걸림돌이 없으니 너비 우선 탐색을 할
-% 것 없이 직사각형까지의 맨해튼 거리를 재면 그만이다. 걸개 위면 0이다.
+% How many cells cell (x,y) is from the nearest hanging. There are no obstacles,
+% so instead of a breadth-first search, the Manhattan distance to the rectangles
+% is enough. It is 0 on a hanging.
 vardef celldist(expr x, y) =
   save d, m, k; numeric d, m, k;
   d := 999;
@@ -427,12 +456,14 @@ vardef celldist(expr x, y) =
   d
 enddef;
 
-% 벽 얼룩의 밝기. 사진을 보면 걸개에 가까울수록 벽이 밝다---걸개를 비추는 빛이
-% 둘레에 번진 것이다. 그래서 거리마다 밝기 분포를 따로 두어 백분위 0.20.40.60.80.100에
-% 해당하는 값을 적어 두었다. 뽑을 때는 이 여섯 점을 이은 꺾은선을 역누적분포로 삼아
-% 사이를 고르게 메운다.
+% The brightness of the blotches on the wall. In the photo the wall is brighter
+% the closer it is to a hanging---the light on the hangings spills around them.
+% So each distance has its own distribution of brightness, recorded at the
+% percentiles 0.20.40.60.80.100. When drawing, the polyline through those six
+% points serves as the inverse cumulative distribution, filling in between
+% evenly.
 numeric wsh[][];
-numeric blockq;   % 한 블록이 나누어 갖는 분위수
+numeric blockq;   % the quantile shared by one block
 def wallshades =
   wsh[1][0] := 12; wsh[1][1] := 22; wsh[1][2] := 29;
   wsh[1][3] := 38; wsh[1][4] := 42; wsh[1][5] := 48;
@@ -446,13 +477,15 @@ def wallshades =
   wsh[5][3] := 15; wsh[5][4] := 20; wsh[5][5] := 20;
 enddef;
 
-% 얼룩은 칸마다 따로 놀지 않고 2x2씩 뭉친다. 그렇다고 블록 안 넷이 똑같지도 않으니,
-% 밑값을 나누어 가지되 조금씩 흔들리는 꼴이다.
+% The blotches don't vary cell by cell but clump in 2x2 blocks. Yet the four in
+% a block are not identical either: they share a base value but each wobbles a
+% little.
 %
-% 그래서 블록마다 분위수 u를 하나 뽑아 넷이 함께 쓰고, 칸마다 제 거리로 그 분위수의
-% 밝기를 찾은 뒤 잔 떨림을 더한다. 이러면 걸개에 가까운 칸이 더 밝은 것과 넷이 한
-% 덩이로 보이는 것이 한꺼번에 된다. 밑값을 그냥 나누어 쓰면 블록이 걸개 가장자리에
-% 걸칠 때 먼 칸까지 덩달아 밝아진다.
+% So each block draws one quantile u that its four cells share, and each cell
+% looks up the brightness of that quantile at its own distance, then adds a
+% small jitter. That way cells near a hanging are brighter and the four still
+% look like one clump. Simply sharing the base value would make far cells
+% brighter too whenever a block straddles the edge of a hanging.
 vardef wallshade(expr d, u) =
   save k, f, dd, q; numeric k, f, dd, q;
   dd := d; if dd < 1: dd := 1; fi if dd > 5: dd := 5; fi
@@ -462,16 +495,18 @@ vardef wallshade(expr d, u) =
   (wsh[dd][k]*(1-f) + wsh[dd][k+1]*f + (uniformdeviate 10) - 5)/255
 enddef;
 
-% 벽 타일 하나. 걸개 위의 타일과 달리 밝은 테두리가 없다---사진이 그렇다. 자리는
-% gridboard가 판 위에 까는 것과 똑같이 잡아 안팎이 한 격자에 놓이게 한다.
+% One wall tile. Unlike the tiles on a hanging it has no light outline---that is
+% how the photo looks. Its position is taken exactly as gridboard lays tiles on a
+% board, so inside and outside lie on one grid.
 def spot(expr i, j, v) =
   fill tilepath((1-seam)*uu, bevel*uu)
     shifted ((i - .5(1-seam))*uu, (-j - .5(1-seam))*uu)
     withcolor v*white;
 enddef;
 
-% 걸개 하나를 벽의 (X,Y)칸에 건다. showknot과 달리 바탕을 깔지 않는다---바탕은 벽이
-% 통째로 한 번만 깔기 때문이다. 격자와 매듭을 한 그림으로 뜬 뒤에 옮기는 것이 요령이다.
+% Hang one hanging at cell (X,Y) of the wall. Unlike showknot it lays no
+% background---the wall lays the background just once, as a whole. The trick is
+% to capture grid and knot as one picture and then move it.
 def hangknot(expr closed, X, Y, ph) =
   begingroup
     save pp; picture pp;
@@ -481,8 +516,9 @@ def hangknot(expr closed, X, Y, ph) =
   endgroup
 enddef;
 
-% 그리는 차례는 벽 바탕, 얼룩, 걸개 열이다. 얼룩은 걸개가 앉은 칸을 건너뛰니 서로
-% 덮을 일이 없다. 난수는 randomseed를 박아 다시 그려도 같은 무늬가 나오게 했다.
+% The drawing order is wall background, blotches, then the ten hangings. The
+% blotches skip the cells covered by hangings, so nothing overlaps. randomseed is
+% fixed so that redrawing gives the same pattern.
 beginfig(22);
   walllook; uu := 12bp; rim := .03uu;
   randomseed := 2604;
