@@ -41,6 +41,7 @@ There is no separate `go.mod` here; the program belongs to the module in the par
 ```sh
 make         # gtangle → go run → mpost → mptopdf → gweave → luatex
 make png     # render the wall version (frames-2.pdf) as frames.png (needs ImageMagick)
+make wall    # draw the wall version in MetaPost alone, as nested-wall-1.pdf
 make clean   # remove generated files
 ```
 
@@ -189,5 +190,6 @@ The numbers 70 and 48 are not just claimed here; the program actually counts the
 | [frames.gw](frames.gw) | The GWEB source: both the Go program and its documentation |
 | [Makefile](Makefile) | Build rules |
 | [frames.png](frames.png) | The picture at the top, rendered from `frames-2.pdf` by `make png` |
+| [nested-wall.mp](nested-wall.mp) | The wall version in MetaPost alone, without Go: the tours come from `../deco-frame/knight-frame.mp`. The tours match `frames-2.pdf` segment for segment; only the random blotches on the wall differ |
 | `decoframe.pdf` | The portrait frame used as the document's page background, built by the `frame` project |
 | `frames.go`, `frames.mp`, `frames-1.pdf`, `frames.tex`, `frames.pdf` | Generated files (removed by `make clean`) |

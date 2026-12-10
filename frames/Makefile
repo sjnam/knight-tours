@@ -2,7 +2,7 @@ GTANGLE ?= gtangle
 GWEAVE  ?= gweave
 MPTOPDF ?= mptopdf
 
-.PHONY: doc png clean
+.PHONY: doc png wall clean
 
 doc: frames.pdf
 
@@ -41,6 +41,15 @@ frames.png: frames-2.pdf
 	magick -density 300 frames-2.pdf -background black -alpha remove \
 	  -colorspace Gray -depth 8 -strip $@
 
+# The wall version again, in MetaPost alone: the tours come from
+# ../deco-frame/knight-frame.mp instead of frames.go. The figure has no TeX
+# labels, so mptopdf does the whole job.
+wall: nested-wall-1.pdf
+nested-wall-1.pdf: nested-wall.mp ../celtic/ktknot.mp ../deco-frame/knight-frame.mp
+	rm -f nested-wall.[0-9]*
+	$(MPTOPDF) nested-wall.mp
+
 clean:
 	rm -f frames-[0-9].pdf frames.[0-9] frames.go frames.log frames.mp \
-	      frames.pdf frames.tex frames.toc
+	      frames.pdf frames.tex frames.toc \
+	      nested-wall.[0-9]* nested-wall-[0-9]*.pdf nested-wall.log

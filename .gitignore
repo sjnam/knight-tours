@@ -31,6 +31,11 @@ frames.toc
 frames.log
 frames.pdf
 
+# frames/nested-wall.mp output (mptopdf)
+nested-wall.[0-9]*
+nested-wall-[0-9]*.pdf
+nested-wall.log
+
 # celtic/ output (mptopdf)
 ktg.[0-9]*
 ktg-[0-9]*.pdf
