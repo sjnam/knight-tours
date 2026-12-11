@@ -437,10 +437,12 @@ module. A {\it knot} is an L shape with rows $0\ldots7$ and columns $0\ldots6$;
 its horizontal arm lies on this side and its vertical arm goes over to the
 neighboring side.
 So a side of length $L$ becomes {\it a chain of pieces overlapping by two
-cells}. For $L=31$ it looks like this---the upper tier lays out as bars the
+cells}. For $L=31$ it looks like this---the upper tier marks with brackets the
 columns each piece covers, and the lower tier shows the actual edges placed
-right there. The two tiers have the same scale, so bars and edges line up column
-for column.
+right there. The two tiers have the same scale, so brackets and edges line up
+column for column. Since a piece overlaps only its neighbors, two rows of
+brackets are enough, laid like bricks; and the pieces alternate black and red,
+so in each yellow overlap you can see the two colors mingle.
 $$\saveimageresource {frame-7.pdf}\useimageresource\lastsavedimageresourceindex$$
 The overlap is exactly two columns wide everywhere. |off| starts at $5$ because
 it locks onto the last two cells of the knot's horizontal arm ($0\ldots6$); it
@@ -451,8 +453,8 @@ with $L=6k+1$ gets $k-2$ modules---three for $31$, and none for $13$.
 The lower tier is not a mock-up but the real thing. It agrees, edge for edge
 ($117$ of them), with that spot cut out of an actual $31\times31$ frame. The two
 arms reach downward because the other half of each knot belongs to the
-neighboring side; conversely, the three edges at the end of the right arm are
-the first module of that neighboring side reaching in here. At the corners, the
+neighboring side; conversely, the three dashed gray edges at the end of the
+right arm are the first module of that neighboring side reaching in here. At the corners, the
 two sides each lend a hand to the other's household.
 @<Lay modules on the four sides and knots in the four corners@>=
 for i, f := range xf {

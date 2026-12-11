@@ -199,19 +199,20 @@ beginfig(6);
 endfig;
 
 % Figure 7 -- where the materials sit along one side, taking a side of length 31
-% as the example. The upper tier shows as bars the ranges of columns covered by
-% the knots and modules; the lower tier shows the edges actually placed there.
-% Both tiers use the same x scale, so bars and edges line up column for column.
-% The vertical bands are the overlaps, exactly two columns wide everywhere, and
-% they thread through both tiers so the eye can follow.
-% ba/bb are the first and last columns of each bar---the same off = 5, 11, 17
+% as the example. The upper tier shows as brackets the ranges of columns covered
+% by the knots and modules; the lower tier shows the edges actually placed there.
+% Both tiers use the same x scale, so brackets and edges line up column for
+% column. Only neighbors overlap, so two rows of brackets suffice: the even
+% pieces (the two knots and the middle module) below, the odd ones above, laid
+% like bricks. The pieces alternate black and red, in brackets and edges alike,
+% so in each overlap the two colors can be seen to mingle. The yellow bands are
+% the overlaps, exactly two columns wide everywhere, running from where two
+% brackets meet down through the edges. The three edges that the neighboring
+% side lends are dashed gray: they are guests here.
+% ba/bb are the first and last columns of each piece---the same off = 5, 11, 17
 % at which layout lays the modules.
 
-numeric bh, bg, ybase, W;
-bh := 10;    % bar height
-bg := 14;    % space between bars
-ybase := 26; % bottom edge of the lowest bar
-W := 31;     % length of the example side
+numeric W; W := 31; % length of the example side
 
 numeric ba[], bb[];
 ba0 := 0;  bb0 := 6;   % knot at the near corner (horizontal arm)
@@ -256,46 +257,52 @@ def sidegrid =
 enddef;
 
 beginfig(7);
-  defaultscale := .7;
+  color ink[]; ink0 := black; ink1 := red;   % even pieces, odd pieces
+  color band; band := (1, .95, .78);
+  numeric yrow[];
+  yrow0 := .5uu + 6;  % the lower row of brackets, just above the strip
+  yrow1 := yrow0 + 17;
 
-  % The two overlapping columns, running from the bar tier down through the
-  % edge tier to tie the two together.
+  % The bracket over piece k: a line spanning its columns with ticks hanging
+  % from both ends, pulled in a little so neighbors in a row never touch.
+  def span(expr k) =
+    ((ba[k] - .5)*uu + .6, yrow[k mod 2] - 3)
+      --((ba[k] - .5)*uu + .6, yrow[k mod 2])
+      --((bb[k] + .5)*uu - .6, yrow[k mod 2])
+      --((bb[k] + .5)*uu - .6, yrow[k mod 2] - 3)
+  enddef;
+
+  % The overlaps, from the upper row of brackets down to the foot of the strip.
   for p = 5, 11, 17, 23:
-    fill unitsquare xscaled 2uu yscaled (ybase + 4bg + bh + 2.5uu)
-      shifted ((p-.5)*uu, -2.5uu) withcolor (1, .88, .88);
+    fill unitsquare xscaled 2uu yscaled (yrow1 + 2.5uu + 1)
+      shifted ((p-.5)*uu, -2.5uu) withcolor band;
   endfor
 
-  % Upper tier --- the columns covered, as bars.
+  % Upper tier --- the columns covered, as brackets.
+  picture lab[];
+  lab0 := btex \small knot $0\ldots6$ etex;
+  lab1 := btex \small module $5\ldots12$ etex;
+  lab2 := btex \small module $11\ldots18$ etex;
+  lab3 := btex \small module $17\ldots24$ etex;
+  lab4 := btex \small knot $23\ldots30$ etex;
   for k = 0 upto 4:
-    fill unitsquare xscaled ((bb[k] + 1 - ba[k])*uu) yscaled bh
-      shifted ((ba[k] - .5)*uu, ybase + (4-k)*bg) withcolor .94white;
-    draw unitsquare xscaled ((bb[k] + 1 - ba[k])*uu) yscaled bh
-      shifted ((ba[k] - .5)*uu, ybase + (4-k)*bg) withpen pencircle scaled .4pt;
+    draw span(k) withpen pencircle scaled .6pt withcolor ink[k mod 2];
+    label.top(lab[k] scaled .88, ((ba[k]+bb[k])/2*uu, yrow[k mod 2] - .5))
+      withcolor ink[k mod 2];
   endfor
-  label(btex \small knot $0\ldots6$ etex scaled .88,     ((ba0+bb0)/2*uu, ybase + 4bg + bh/2));
-  label(btex \small module $5\ldots12$ etex scaled .88,  ((ba1+bb1)/2*uu, ybase + 3bg + bh/2));
-  label(btex \small module $11\ldots18$ etex scaled .88, ((ba2+bb2)/2*uu, ybase + 2bg + bh/2));
-  label(btex \small module $17\ldots24$ etex scaled .88, ((ba3+bb3)/2*uu, ybase + bg + bh/2));
-  label(btex \small knot $23\ldots30$ etex scaled .88,   ((ba4+bb4)/2*uu, ybase + bh/2));
 
-  % Lower tier --- the edges actually placed there.
+  % Lower tier --- the edges actually placed there, in the colors of their
+  % pieces.
   sidegrid;
   blackpen;
-  picture mm; mm := image(modul);
   common; basefive;                                    % near corner: knot 0
   begingroup save e; let e = eright; common; altfive; endgroup;  % far corner: knot 1
-  begingroup save e; let e = enext;  modul;          endgroup;   % first module of the next side
+  drawoptions(withpen pencircle scaled .5pt withcolor .6white dashed evenly scaled .4);
+  begingroup save e; let e = enext; modul; endgroup;   % guests: the next side's first module
+  blackpen; picture mb; mb := image(modul);
+  redpen;   picture mr; mr := image(modul);
   drawoptions();
-  for oo = 5, 11, 17: draw mm shifted (oo*uu, 0); endfor
-
-  % Column ticks. Only the columns where overlaps begin and end are labeled.
-  numeric yr; yr := -7uu - 12;
-  draw (-.5uu, yr)--((W-.5)*uu, yr) withpen pencircle scaled .4pt;
-  for p = 0, 5, 6, 11, 12, 17, 18, 23, 24, 30:
-    draw (p*uu, yr)--(p*uu, yr - 3) withpen pencircle scaled .4pt;
-    label.bot(decimal p, (p*uu, yr - 3));
-  endfor
-  %label.lft(btex \small column etex, (-.5uu - 3, yr));
+  draw mr shifted (5uu, 0); draw mb shifted (11uu, 0); draw mr shifted (17uu, 0);
 endfig;
 
 end.
