@@ -119,23 +119,6 @@ Knuth's figures, each of the under strand's two outlines runs until it touches t
 over strand. The left and right sides of the under strand therefore stop at different distances,
 and the cut is slanted.
 
-## Matching the photo
-
-The values for the wall style were fitted to the hangings in the photo.
-
-- **Cord width** is about 0.11 of a cell.
-- **Rounded corners** use a `bend` of 1.8. At 1.5 they were too sharp, and at 2.0 the tips were
-  flat.
-- **Tiles** are dark where row plus column is even and light where it is odd. What makes the grid
-  visible is not the shading of the faces but their bright outlines. The gaps are fairly wide, and
-  the four corners are only slightly rounded.
-- **On the wall**, all ten hangings line up with the wall's own tile grid, to the cell. The
-  mottling of the wall gets lighter near the hangings and clumps in 2×2 blocks, and the figure
-  imitates that.
-
-The three 5×10 tours in the left column are the same as those in the book's Figure 20, but they
-hang in the order (b), (a), (c) from top to bottom.
-
 ## Who else uses this package
 
 Two neighboring directories borrow the two styles and the background and grid macros (`setboard`,
